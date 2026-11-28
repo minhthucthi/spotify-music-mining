@@ -1,0 +1,73 @@
+{
+  "row_count": 114000,
+  "column_count": 20,
+  "columns": [
+    "track_id",
+    "artists",
+    "album_name",
+    "track_name",
+    "popularity",
+    "duration_ms",
+    "explicit",
+    "danceability",
+    "energy",
+    "key",
+    "loudness",
+    "mode",
+    "speechiness",
+    "acousticness",
+    "instrumentalness",
+    "liveness",
+    "valence",
+    "tempo",
+    "time_signature",
+    "track_genre"
+  ],
+  "required_columns": [
+    "track_id",
+    "artists",
+    "track_name",
+    "popularity",
+    "duration_ms",
+    "explicit",
+    "track_genre",
+    "danceability",
+    "energy",
+    "key",
+    "loudness",
+    "mode",
+    "speechiness",
+    "acousticness",
+    "instrumentalness",
+    "liveness",
+    "valence",
+    "tempo"
+  ],
+  "missing_required_columns": [],
+  "schema_valid": true,
+  "missing_values": {
+    "artists": {
+      "count": 1,
+      "pct": 0.0009
+    },
+    "album_name": {
+      "count": 1,
+      "pct": 0.0009
+    },
+    "track_name": {
+      "count": 1,
+      "pct": 0.0009
+    }
+  },
+  "total_missing_cells": 3,
+  "duplicate_rows": 450,
+  "duplicate_track_ids": 24259,
+  "range_violations": {
+    "duration_ms": {
+      "min_allowed": 1,
+      "max_allowed": 3600000,
+      "violation_count": 17
+    }
+  },
+  "passed": true
+}

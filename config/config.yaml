@@ -7,8 +7,10 @@ data:
   raw_dir: "data/raw"
   raw_filename: "spotify_tracks.csv"
   interim_dir: "data/interim"
+  cleaned_filename: "spotify_cleaned.csv"
   processed_dir: "data/processed"
   validation_report_filename: "raw_data_validation_report.json"
+  cleaning_report_filename: "cleaning_report.json"
 
 validation:
   required_metadata_columns:
@@ -32,6 +34,20 @@ validation:
     mode: [0, 1]
     tempo: [0.0, 300.0]
     duration_ms: [1, 3600000]
+
+cleaning:
+  core_non_null_columns:
+    - track_id
+    - artists
+    - track_name
+    - track_genre
+    - popularity
+    - duration_ms
+    - explicit
+  iqr_clip_columns:
+    - loudness
+    - tempo
+  iqr_multiplier: 1.5
 
 features:
   audio_features:

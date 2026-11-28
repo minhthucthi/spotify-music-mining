@@ -1,0 +1,32 @@
+{
+  "rows_before": 114000,
+  "rows_after": 89725,
+  "rows_removed": 24275,
+  "retention_rate_pct": 78.71,
+  "missing_rows_dropped": 1,
+  "exact_duplicates_removed": 450,
+  "track_id_duplicates_removed": 23809,
+  "range_violations_removed": {
+    "duration_ms": 15
+  },
+  "outliers_capped": {
+    "loudness": {
+      "lower_bound": -18.1405,
+      "upper_bound": 2.7115,
+      "capped_count": 5025
+    },
+    "tempo": {
+      "lower_bound": 38.0445,
+      "upper_bound": 201.2965,
+      "capped_count": 512
+    }
+  },
+  "protected_skewed_features": [
+    "instrumentalness",
+    "speechiness",
+    "liveness"
+  ],
+  "remaining_missing_cells": 0,
+  "remaining_duplicate_track_ids": 0,
+  "column_count": 21
+}

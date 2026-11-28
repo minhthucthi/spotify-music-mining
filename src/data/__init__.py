@@ -1,4 +1,4 @@
-"""Data ingestion and schema validation modules."""
+"""Data ingestion, schema validation, and cleaning modules."""
 
 from typing import Any
 
@@ -7,6 +7,9 @@ __all__ = [
     "normalize_raw_columns",
     "validate_raw_dataset",
     "save_validation_report",
+    "clean_dataset",
+    "run_cleaning_pipeline",
+    "save_cleaning_report",
 ]
 
 
@@ -19,4 +22,8 @@ def __getattr__(name: str) -> Any:
         from src.data import validate
 
         return getattr(validate, name)
+    if name in ("clean_dataset", "run_cleaning_pipeline", "save_cleaning_report"):
+        from src.data import clean
+
+        return getattr(clean, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
