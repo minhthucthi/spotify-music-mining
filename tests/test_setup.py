@@ -18,6 +18,7 @@ def test_load_config_has_expected_sections() -> None:
         "project",
         "data",
         "features",
+        "eda",
         "classification",
         "clustering",
         "association_rules",
@@ -26,7 +27,7 @@ def test_load_config_has_expected_sections() -> None:
     assert expected_keys.issubset(cfg.keys())
     assert cfg["project"]["random_state"] == 42
     assert len(cfg["features"]["audio_features"]) == 11
-    assert cfg["classification"]["hit_popularity_threshold"] == 70
+    assert cfg["classification"]["hit_popularity_threshold"] == 60
 
 
 def test_resolve_path_relative_and_absolute() -> None:

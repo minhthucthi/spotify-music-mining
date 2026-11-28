@@ -70,9 +70,16 @@ features:
 
 classification:
   target_col: "is_hit"
-  hit_popularity_threshold: 70
+  hit_popularity_threshold: 60
   test_size: 0.2
   cv_folds: 5
+
+eda:
+  summary_filename: "eda_summary.json"
+  comparison_hit_thresholds: [60, 70]
+  top_n_genres_plot: 15
+  min_tracks_for_genre_hit_rate: 100
+  figure_dpi: 150
 
 clustering:
   k_min: 2

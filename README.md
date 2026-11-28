@@ -28,7 +28,7 @@ Dự án khai phá dữ liệu âm nhạc Spotify sử dụng các thuật toán
    - Phân tích thống kê mô tả và phân phối từng thuộc tính âm học.
    - Phân tích ma trận tương quan đa biến, thể loại nhạc và mức độ phổ biến.
 4. **Feature Engineering**:
-   - Tạo biến mục tiêu `is_hit` (`popularity >= 70`).
+   - Tạo biến mục tiêu `is_hit` (`popularity >= 60`).
    - Mã hóa nhóm thể loại phổ biến (`top_n_genres`) và thiết lập pipeline tiền xử lý tách biệt tập train/test để tránh rò rỉ dữ liệu.
 5. **Classification**:
    - Huấn luyện và so sánh các mô hình phân loại (Decision Tree, Random Forest, Gradient Boosting) với Stratified K-Fold Cross-Validation.
@@ -67,6 +67,7 @@ spotify-music-mining/
 │   ├── interim/
 │   └── processed/
 ├── notebooks/
+│   └── 01_eda.ipynb
 ├── outputs/
 │   ├── figures/
 │   ├── models/
@@ -76,15 +77,21 @@ spotify-music-mining/
 │   ├── config.py
 │   ├── data/
 │   │   ├── __init__.py
+│   │   ├── clean.py
 │   │   ├── ingest.py
 │   │   └── validate.py
+│   ├── eda/
+│   │   ├── __init__.py
+│   │   └── analyze.py
 │   └── utils/
 │       ├── __init__.py
 │       └── logger.py
 ├── tests/
 │   ├── __init__.py
 │   ├── test_setup.py
-│   └── test_data_ingestion.py
+│   ├── test_data_ingestion.py
+│   ├── test_data_cleaning.py
+│   └── test_eda.py
 ├── .env.example
 ├── .gitignore
 ├── pyproject.toml

@@ -1,0 +1,1152 @@
+{
+  "dataset": {
+    "row_count": 89725,
+    "column_count": 21,
+    "unique_genres": 113
+  },
+  "descriptive_stats": {
+    "danceability": {
+      "count": 89725,
+      "mean": 0.5622,
+      "std": 0.1767,
+      "min": 0.0,
+      "q25": 0.45,
+      "median": 0.576,
+      "q75": 0.692,
+      "max": 0.985,
+      "skewness": -0.3977,
+      "kurtosis": -0.1946
+    },
+    "energy": {
+      "count": 89725,
+      "mean": 0.6345,
+      "std": 0.2566,
+      "min": 0.0,
+      "q25": 0.457,
+      "median": 0.676,
+      "q75": 0.853,
+      "max": 1.0,
+      "skewness": -0.5598,
+      "kurtosis": -0.6085
+    },
+    "key": {
+      "count": 89725,
+      "mean": 5.2835,
+      "std": 3.5598,
+      "min": 0.0,
+      "q25": 2.0,
+      "median": 5.0,
+      "q75": 8.0,
+      "max": 11.0,
+      "skewness": -0.0002,
+      "kurtosis": -1.2811
+    },
+    "loudness": {
+      "count": 89725,
+      "mean": -8.1703,
+      "std": 4.1829,
+      "min": -18.1405,
+      "q25": -10.321,
+      "median": -7.185,
+      "q75": -5.108,
+      "max": 2.7115,
+      "skewness": -0.8805,
+      "kurtosis": 0.1048
+    },
+    "mode": {
+      "count": 89725,
+      "mean": 0.637,
+      "std": 0.4809,
+      "min": 0.0,
+      "q25": 0.0,
+      "median": 1.0,
+      "q75": 1.0,
+      "max": 1.0,
+      "skewness": -0.5698,
+      "kurtosis": -1.6753
+    },
+    "speechiness": {
+      "count": 89725,
+      "mean": 0.0874,
+      "std": 0.1133,
+      "min": 0.0,
+      "q25": 0.036,
+      "median": 0.0489,
+      "q75": 0.0859,
+      "max": 0.965,
+      "skewness": 4.5455,
+      "kurtosis": 26.563
+    },
+    "acousticness": {
+      "count": 89725,
+      "mean": 0.3283,
+      "std": 0.3383,
+      "min": 0.0,
+      "q25": 0.0171,
+      "median": 0.188,
+      "q75": 0.625,
+      "max": 0.996,
+      "skewness": 0.6557,
+      "kurtosis": -1.0657
+    },
+    "instrumentalness": {
+      "count": 89725,
+      "mean": 0.1733,
+      "std": 0.3238,
+      "min": 0.0,
+      "q25": 0.0,
+      "median": 0.0001,
+      "q75": 0.097,
+      "max": 1.0,
+      "skewness": 1.5648,
+      "kurtosis": 0.682
+    },
+    "liveness": {
+      "count": 89725,
+      "mean": 0.217,
+      "std": 0.1949,
+      "min": 0.0,
+      "q25": 0.0982,
+      "median": 0.132,
+      "q75": 0.279,
+      "max": 1.0,
+      "skewness": 2.0621,
+      "kurtosis": 4.0749
+    },
+    "valence": {
+      "count": 89725,
+      "mean": 0.4695,
+      "std": 0.2629,
+      "min": 0.0,
+      "q25": 0.249,
+      "median": 0.457,
+      "q75": 0.682,
+      "max": 0.995,
+      "skewness": 0.1276,
+      "kurtosis": -1.0474
+    },
+    "tempo": {
+      "count": 89725,
+      "mean": 122.1082,
+      "std": 29.8359,
+      "min": 38.0445,
+      "q25": 99.264,
+      "median": 122.013,
+      "q75": 140.077,
+      "max": 201.2965,
+      "skewness": 0.2503,
+      "kurtosis": -0.3829
+    },
+    "popularity": {
+      "count": 89725,
+      "mean": 33.2094,
+      "std": 20.5746,
+      "min": 0.0,
+      "q25": 19.0,
+      "median": 33.0,
+      "q75": 49.0,
+      "max": 100.0,
+      "skewness": 0.0711,
+      "kurtosis": -0.7703
+    },
+    "duration_ms": {
+      "count": 89725,
+      "mean": 228480.08,
+      "std": 100398.1262,
+      "min": 8586.0,
+      "q25": 173030.0,
+      "median": 213285.0,
+      "q75": 264266.0,
+      "max": 3340672.0,
+      "skewness": 4.9555,
+      "kurtosis": 85.7645
+    },
+    "duration_min": {
+      "count": 89725,
+      "mean": 3.808,
+      "std": 1.6733,
+      "min": 0.1431,
+      "q25": 2.8838,
+      "median": 3.5548,
+      "q75": 4.4044,
+      "max": 55.6779,
+      "skewness": 4.9555,
+      "kurtosis": 85.7645
+    }
+  },
+  "correlations": {
+    "pearson": {
+      "matrix": {
+        "danceability": {
+          "danceability": 1.0,
+          "energy": 0.1437,
+          "key": 0.0351,
+          "loudness": 0.2215,
+          "mode": -0.0625,
+          "speechiness": 0.1095,
+          "acousticness": -0.1768,
+          "instrumentalness": -0.1947,
+          "liveness": -0.1323,
+          "valence": 0.4925,
+          "tempo": -0.0284,
+          "popularity": 0.0644,
+          "duration_ms": -0.0708,
+          "duration_min": -0.0708
+        },
+        "energy": {
+          "danceability": 0.1437,
+          "energy": 1.0,
+          "key": 0.0464,
+          "loudness": 0.7862,
+          "mode": -0.0749,
+          "speechiness": 0.1413,
+          "acousticness": -0.7327,
+          "instrumentalness": -0.181,
+          "liveness": 0.189,
+          "valence": 0.2563,
+          "tempo": 0.2566,
+          "popularity": 0.0136,
+          "duration_ms": 0.0716,
+          "duration_min": 0.0716
+        },
+        "key": {
+          "danceability": 0.0351,
+          "energy": 0.0464,
+          "key": 1.0,
+          "loudness": 0.0339,
+          "mode": -0.142,
+          "speechiness": 0.0178,
+          "acousticness": -0.0452,
+          "instrumentalness": -0.0053,
+          "liveness": -0.0025,
+          "valence": 0.0262,
+          "tempo": 0.0084,
+          "popularity": 0.0035,
+          "duration_ms": 0.0124,
+          "duration_min": 0.0124
+        },
+        "loudness": {
+          "danceability": 0.2215,
+          "energy": 0.7862,
+          "key": 0.0339,
+          "loudness": 1.0,
+          "mode": -0.0389,
+          "speechiness": 0.0506,
+          "acousticness": -0.5982,
+          "instrumentalness": -0.4,
+          "liveness": 0.0788,
+          "valence": 0.2695,
+          "tempo": 0.225,
+          "popularity": 0.0874,
+          "duration_ms": -0.0124,
+          "duration_min": -0.0124
+        },
+        "mode": {
+          "danceability": -0.0625,
+          "energy": -0.0749,
+          "key": -0.142,
+          "loudness": -0.0389,
+          "mode": 1.0,
+          "speechiness": -0.0408,
+          "acousticness": 0.091,
+          "instrumentalness": -0.0525,
+          "liveness": 0.0167,
+          "valence": 0.0256,
+          "tempo": -0.0017,
+          "popularity": -0.0164,
+          "duration_ms": -0.0417,
+          "duration_min": -0.0417
+        },
+        "speechiness": {
+          "danceability": 0.1095,
+          "energy": 0.1413,
+          "key": 0.0178,
+          "loudness": 0.0506,
+          "mode": -0.0408,
+          "speechiness": 1.0,
+          "acousticness": 0.0051,
+          "instrumentalness": -0.0996,
+          "liveness": 0.2251,
+          "valence": 0.0329,
+          "tempo": 0.0022,
+          "popularity": -0.0472,
+          "duration_ms": -0.0663,
+          "duration_min": -0.0663
+        },
+        "acousticness": {
+          "danceability": -0.1768,
+          "energy": -0.7327,
+          "key": -0.0452,
+          "loudness": -0.5982,
+          "mode": 0.091,
+          "speechiness": 0.0051,
+          "acousticness": 1.0,
+          "instrumentalness": 0.0961,
+          "liveness": -0.019,
+          "valence": -0.1037,
+          "tempo": -0.2214,
+          "popularity": -0.0389,
+          "duration_ms": -0.1215,
+          "duration_min": -0.1215
+        },
+        "instrumentalness": {
+          "danceability": -0.1947,
+          "energy": -0.181,
+          "key": -0.0053,
+          "loudness": -0.4,
+          "mode": -0.0525,
+          "speechiness": -0.0996,
+          "acousticness": 0.0961,
+          "instrumentalness": 1.0,
+          "liveness": -0.0871,
+          "valence": -0.3306,
+          "tempo": -0.0542,
+          "popularity": -0.1276,
+          "duration_ms": 0.1221,
+          "duration_min": 0.1221
+        },
+        "liveness": {
+          "danceability": -0.1323,
+          "energy": 0.189,
+          "key": -0.0025,
+          "loudness": 0.0788,
+          "mode": 0.0167,
+          "speechiness": 0.2251,
+          "acousticness": -0.019,
+          "instrumentalness": -0.0871,
+          "liveness": 1.0,
+          "valence": 0.0123,
+          "tempo": -0.0034,
+          "popularity": -0.014,
+          "duration_ms": 0.01,
+          "duration_min": 0.01
+        },
+        "valence": {
+          "danceability": 0.4925,
+          "energy": 0.2563,
+          "key": 0.0262,
+          "loudness": 0.2695,
+          "mode": 0.0256,
+          "speechiness": 0.0329,
+          "acousticness": -0.1037,
+          "instrumentalness": -0.3306,
+          "liveness": 0.0123,
+          "valence": 1.0,
+          "tempo": 0.0873,
+          "popularity": -0.0116,
+          "duration_ms": -0.1595,
+          "duration_min": -0.1595
+        },
+        "tempo": {
+          "danceability": -0.0284,
+          "energy": 0.2566,
+          "key": 0.0084,
+          "loudness": 0.225,
+          "mode": -0.0017,
+          "speechiness": 0.0022,
+          "acousticness": -0.2214,
+          "instrumentalness": -0.0542,
+          "liveness": -0.0034,
+          "valence": 0.0873,
+          "tempo": 1.0,
+          "popularity": 0.008,
+          "duration_ms": 0.0292,
+          "duration_min": 0.0292
+        },
+        "popularity": {
+          "danceability": 0.0644,
+          "energy": 0.0136,
+          "key": 0.0035,
+          "loudness": 0.0874,
+          "mode": -0.0164,
+          "speechiness": -0.0472,
+          "acousticness": -0.0389,
+          "instrumentalness": -0.1276,
+          "liveness": -0.014,
+          "valence": -0.0116,
+          "tempo": 0.008,
+          "popularity": 1.0,
+          "duration_ms": -0.0224,
+          "duration_min": -0.0224
+        },
+        "duration_ms": {
+          "danceability": -0.0708,
+          "energy": 0.0716,
+          "key": 0.0124,
+          "loudness": -0.0124,
+          "mode": -0.0417,
+          "speechiness": -0.0663,
+          "acousticness": -0.1215,
+          "instrumentalness": 0.1221,
+          "liveness": 0.01,
+          "valence": -0.1595,
+          "tempo": 0.0292,
+          "popularity": -0.0224,
+          "duration_ms": 1.0,
+          "duration_min": 1.0
+        },
+        "duration_min": {
+          "danceability": -0.0708,
+          "energy": 0.0716,
+          "key": 0.0124,
+          "loudness": -0.0124,
+          "mode": -0.0417,
+          "speechiness": -0.0663,
+          "acousticness": -0.1215,
+          "instrumentalness": 0.1221,
+          "liveness": 0.01,
+          "valence": -0.1595,
+          "tempo": 0.0292,
+          "popularity": -0.0224,
+          "duration_ms": 1.0,
+          "duration_min": 1.0
+        }
+      },
+      "target_correlations": {
+        "instrumentalness": -0.1276,
+        "loudness": 0.0874,
+        "danceability": 0.0644,
+        "speechiness": -0.0472,
+        "acousticness": -0.0389,
+        "duration_min": -0.0224,
+        "duration_ms": -0.0224,
+        "mode": -0.0164,
+        "liveness": -0.014,
+        "energy": 0.0136,
+        "valence": -0.0116,
+        "tempo": 0.008,
+        "key": 0.0035
+      }
+    },
+    "spearman": {
+      "matrix": {
+        "danceability": {
+          "danceability": 1.0,
+          "energy": 0.0501,
+          "key": 0.0334,
+          "loudness": 0.1148,
+          "mode": -0.0693,
+          "speechiness": 0.1522,
+          "acousticness": -0.0534,
+          "instrumentalness": -0.1577,
+          "liveness": -0.1483,
+          "valence": 0.4766,
+          "tempo": -0.0484,
+          "popularity": 0.0555,
+          "duration_ms": -0.0834,
+          "duration_min": -0.0834
+        },
+        "energy": {
+          "danceability": 0.0501,
+          "energy": 1.0,
+          "key": 0.0434,
+          "loudness": 0.753,
+          "mode": -0.0704,
+          "speechiness": 0.3508,
+          "acousticness": -0.7123,
+          "instrumentalness": -0.0428,
+          "liveness": 0.1821,
+          "valence": 0.2054,
+          "tempo": 0.25,
+          "popularity": -0.0158,
+          "duration_ms": 0.1151,
+          "duration_min": 0.1151
+        },
+        "key": {
+          "danceability": 0.0334,
+          "energy": 0.0434,
+          "key": 1.0,
+          "loudness": 0.0285,
+          "mode": -0.139,
+          "speechiness": 0.0402,
+          "acousticness": -0.0411,
+          "instrumentalness": 0.0033,
+          "liveness": -0.0063,
+          "valence": 0.0254,
+          "tempo": 0.0085,
+          "popularity": 0.0043,
+          "duration_ms": 0.0171,
+          "duration_min": 0.0171
+        },
+        "loudness": {
+          "danceability": 0.1148,
+          "energy": 0.753,
+          "key": 0.0285,
+          "loudness": 1.0,
+          "mode": -0.0391,
+          "speechiness": 0.2178,
+          "acousticness": -0.5371,
+          "instrumentalness": -0.2987,
+          "liveness": 0.1144,
+          "valence": 0.2267,
+          "tempo": 0.209,
+          "popularity": 0.0678,
+          "duration_ms": 0.0325,
+          "duration_min": 0.0325
+        },
+        "mode": {
+          "danceability": -0.0693,
+          "energy": -0.0704,
+          "key": -0.139,
+          "loudness": -0.0391,
+          "mode": 1.0,
+          "speechiness": -0.1092,
+          "acousticness": 0.0831,
+          "instrumentalness": -0.0773,
+          "liveness": 0.0156,
+          "valence": 0.0245,
+          "tempo": -0.0011,
+          "popularity": -0.0157,
+          "duration_ms": -0.0486,
+          "duration_min": -0.0486
+        },
+        "speechiness": {
+          "danceability": 0.1522,
+          "energy": 0.3508,
+          "key": 0.0402,
+          "loudness": 0.2178,
+          "mode": -0.1092,
+          "speechiness": 1.0,
+          "acousticness": -0.2157,
+          "instrumentalness": -0.051,
+          "liveness": 0.0947,
+          "valence": 0.0823,
+          "tempo": 0.1095,
+          "popularity": -0.0672,
+          "duration_ms": -0.1243,
+          "duration_min": -0.1243
+        },
+        "acousticness": {
+          "danceability": -0.0534,
+          "energy": -0.7123,
+          "key": -0.0411,
+          "loudness": -0.5371,
+          "mode": 0.0831,
+          "speechiness": -0.2157,
+          "acousticness": 1.0,
+          "instrumentalness": -0.0938,
+          "liveness": -0.0455,
+          "valence": -0.0225,
+          "tempo": -0.2269,
+          "popularity": 0.0101,
+          "duration_ms": -0.1788,
+          "duration_min": -0.1788
+        },
+        "instrumentalness": {
+          "danceability": -0.1577,
+          "energy": -0.0428,
+          "key": 0.0033,
+          "loudness": -0.2987,
+          "mode": -0.0773,
+          "speechiness": -0.051,
+          "acousticness": -0.0938,
+          "instrumentalness": 1.0,
+          "liveness": -0.1053,
+          "valence": -0.334,
+          "tempo": -0.0126,
+          "popularity": -0.1243,
+          "duration_ms": 0.1177,
+          "duration_min": 0.1177
+        },
+        "liveness": {
+          "danceability": -0.1483,
+          "energy": 0.1821,
+          "key": -0.0063,
+          "loudness": 0.1144,
+          "mode": 0.0156,
+          "speechiness": 0.0947,
+          "acousticness": -0.0455,
+          "instrumentalness": -0.1053,
+          "liveness": 1.0,
+          "valence": 0.0076,
+          "tempo": 0.0148,
+          "popularity": -0.0116,
+          "duration_ms": -0.0415,
+          "duration_min": -0.0415
+        },
+        "valence": {
+          "danceability": 0.4766,
+          "energy": 0.2054,
+          "key": 0.0254,
+          "loudness": 0.2267,
+          "mode": 0.0245,
+          "speechiness": 0.0823,
+          "acousticness": -0.0225,
+          "instrumentalness": -0.334,
+          "liveness": 0.0076,
+          "valence": 1.0,
+          "tempo": 0.0754,
+          "popularity": -0.0108,
+          "duration_ms": -0.1693,
+          "duration_min": -0.1693
+        },
+        "tempo": {
+          "danceability": -0.0484,
+          "energy": 0.25,
+          "key": 0.0085,
+          "loudness": 0.209,
+          "mode": -0.0011,
+          "speechiness": 0.1095,
+          "acousticness": -0.2269,
+          "instrumentalness": -0.0126,
+          "liveness": 0.0148,
+          "valence": 0.0754,
+          "tempo": 1.0,
+          "popularity": 0.0084,
+          "duration_ms": 0.0531,
+          "duration_min": 0.0531
+        },
+        "popularity": {
+          "danceability": 0.0555,
+          "energy": -0.0158,
+          "key": 0.0043,
+          "loudness": 0.0678,
+          "mode": -0.0157,
+          "speechiness": -0.0672,
+          "acousticness": 0.0101,
+          "instrumentalness": -0.1243,
+          "liveness": -0.0116,
+          "valence": -0.0108,
+          "tempo": 0.0084,
+          "popularity": 1.0,
+          "duration_ms": 0.013,
+          "duration_min": 0.013
+        },
+        "duration_ms": {
+          "danceability": -0.0834,
+          "energy": 0.1151,
+          "key": 0.0171,
+          "loudness": 0.0325,
+          "mode": -0.0486,
+          "speechiness": -0.1243,
+          "acousticness": -0.1788,
+          "instrumentalness": 0.1177,
+          "liveness": -0.0415,
+          "valence": -0.1693,
+          "tempo": 0.0531,
+          "popularity": 0.013,
+          "duration_ms": 1.0,
+          "duration_min": 1.0
+        },
+        "duration_min": {
+          "danceability": -0.0834,
+          "energy": 0.1151,
+          "key": 0.0171,
+          "loudness": 0.0325,
+          "mode": -0.0486,
+          "speechiness": -0.1243,
+          "acousticness": -0.1788,
+          "instrumentalness": 0.1177,
+          "liveness": -0.0415,
+          "valence": -0.1693,
+          "tempo": 0.0531,
+          "popularity": 0.013,
+          "duration_ms": 1.0,
+          "duration_min": 1.0
+        }
+      },
+      "target_correlations": {
+        "instrumentalness": -0.1243,
+        "loudness": 0.0678,
+        "speechiness": -0.0672,
+        "danceability": 0.0555,
+        "energy": -0.0158,
+        "mode": -0.0157,
+        "duration_ms": 0.013,
+        "duration_min": 0.013,
+        "liveness": -0.0116,
+        "valence": -0.0108,
+        "acousticness": 0.0101,
+        "tempo": 0.0084,
+        "key": 0.0043
+      }
+    }
+  },
+  "zero_popularity_analysis": {
+    "zero_count": 9347,
+    "zero_pct": 10.42,
+    "nonzero_count": 80378,
+    "nonzero_pct": 89.58,
+    "top_genres_by_zero_rate": [
+      {
+        "genre": "jazz",
+        "total_tracks": 524,
+        "zero_count": 409,
+        "zero_pct": 78.05
+      },
+      {
+        "genre": "iranian",
+        "total_tracks": 988,
+        "zero_count": 648,
+        "zero_pct": 65.59
+      },
+      {
+        "genre": "romance",
+        "total_tracks": 904,
+        "zero_count": 555,
+        "zero_pct": 61.39
+      },
+      {
+        "genre": "country",
+        "total_tracks": 941,
+        "zero_count": 550,
+        "zero_pct": 58.45
+      },
+      {
+        "genre": "latin",
+        "total_tracks": 717,
+        "zero_count": 417,
+        "zero_pct": 58.16
+      },
+      {
+        "genre": "soul",
+        "total_tracks": 457,
+        "zero_count": 238,
+        "zero_pct": 52.08
+      },
+      {
+        "genre": "alternative",
+        "total_tracks": 404,
+        "zero_count": 197,
+        "zero_pct": 48.76
+      },
+      {
+        "genre": "dance",
+        "total_tracks": 942,
+        "zero_count": 450,
+        "zero_pct": 47.77
+      },
+      {
+        "genre": "rock",
+        "total_tracks": 396,
+        "zero_count": 187,
+        "zero_pct": 47.22
+      },
+      {
+        "genre": "house",
+        "total_tracks": 210,
+        "zero_count": 89,
+        "zero_pct": 42.38
+      }
+    ],
+    "correlation_comparison_with_popularity": {
+      "danceability": {
+        "all_pearson": 0.0644,
+        "nonzero_pearson": 0.0734,
+        "all_spearman": 0.0555,
+        "nonzero_spearman": 0.0641
+      },
+      "energy": {
+        "all_pearson": 0.0136,
+        "nonzero_pearson": -0.0351,
+        "all_spearman": -0.0158,
+        "nonzero_spearman": -0.0678
+      },
+      "key": {
+        "all_pearson": 0.0035,
+        "nonzero_pearson": 0.0017,
+        "all_spearman": 0.0043,
+        "nonzero_spearman": 0.0024
+      },
+      "loudness": {
+        "all_pearson": 0.0874,
+        "nonzero_pearson": 0.0941,
+        "all_spearman": 0.0678,
+        "nonzero_spearman": 0.0782
+      },
+      "mode": {
+        "all_pearson": -0.0164,
+        "nonzero_pearson": -0.0081,
+        "all_spearman": -0.0157,
+        "nonzero_spearman": -0.0075
+      },
+      "speechiness": {
+        "all_pearson": -0.0472,
+        "nonzero_pearson": -0.0846,
+        "all_spearman": -0.0672,
+        "nonzero_spearman": -0.0988
+      },
+      "acousticness": {
+        "all_pearson": -0.0389,
+        "nonzero_pearson": -0.0057,
+        "all_spearman": 0.0101,
+        "nonzero_spearman": 0.0597
+      },
+      "instrumentalness": {
+        "all_pearson": -0.1276,
+        "nonzero_pearson": -0.194,
+        "all_spearman": -0.1243,
+        "nonzero_spearman": -0.1967
+      },
+      "liveness": {
+        "all_pearson": -0.014,
+        "nonzero_pearson": -0.0499,
+        "all_spearman": -0.0116,
+        "nonzero_spearman": -0.0372
+      },
+      "valence": {
+        "all_pearson": -0.0116,
+        "nonzero_pearson": -0.0021,
+        "all_spearman": -0.0108,
+        "nonzero_spearman": -0.0018
+      },
+      "tempo": {
+        "all_pearson": 0.008,
+        "nonzero_pearson": -0.0195,
+        "all_spearman": 0.0084,
+        "nonzero_spearman": -0.0193
+      },
+      "duration_min": {
+        "all_pearson": -0.0224,
+        "nonzero_pearson": -0.0624,
+        "all_spearman": 0.013,
+        "nonzero_spearman": -0.0335
+      }
+    }
+  },
+  "hit_analysis": {
+    "primary_threshold": 60,
+    "threshold_summary": {
+      "60": {
+        "hit_count": 9810,
+        "not_hit_count": 79915,
+        "hit_rate_pct": 10.93
+      },
+      "70": {
+        "hit_count": 3128,
+        "not_hit_count": 86597,
+        "hit_rate_pct": 3.49
+      }
+    },
+    "mann_whitney_tests": {
+      "danceability": {
+        "hit_mean": 0.5946,
+        "not_hit_mean": 0.5582,
+        "hit_median": 0.607,
+        "not_hit_median": 0.572,
+        "u_statistic": 437743044.5,
+        "p_value": 1.1335918064720131e-79,
+        "rank_biserial_corr": 0.1167,
+        "significant_0_05": true
+      },
+      "energy": {
+        "hit_mean": 0.6381,
+        "not_hit_mean": 0.634,
+        "hit_median": 0.6755,
+        "not_hit_median": 0.677,
+        "u_statistic": 386641660.5,
+        "p_value": 0.027371936290610032,
+        "rank_biserial_corr": -0.0136,
+        "significant_0_05": true
+      },
+      "key": {
+        "hit_mean": 5.3333,
+        "not_hit_mean": 5.2774,
+        "hit_median": 5.0,
+        "not_hit_median": 5.0,
+        "u_statistic": 395494017.5,
+        "p_value": 0.1452850827447972,
+        "rank_biserial_corr": 0.009,
+        "significant_0_05": false
+      },
+      "loudness": {
+        "hit_mean": -7.3477,
+        "not_hit_mean": -8.2713,
+        "hit_median": -6.412,
+        "not_hit_median": -7.288,
+        "u_statistic": 442749415.5,
+        "p_value": 1.2347166033326072e-97,
+        "rank_biserial_corr": 0.1295,
+        "significant_0_05": true
+      },
+      "mode": {
+        "hit_mean": 0.6105,
+        "not_hit_mean": 0.6403,
+        "hit_median": 1.0,
+        "not_hit_median": 1.0,
+        "u_statistic": 380319312.5,
+        "p_value": 7.288703889847648e-09,
+        "rank_biserial_corr": -0.0298,
+        "significant_0_05": true
+      },
+      "speechiness": {
+        "hit_mean": 0.0796,
+        "not_hit_mean": 0.0884,
+        "hit_median": 0.048,
+        "not_hit_median": 0.0491,
+        "u_statistic": 382520137.0,
+        "p_value": 9.287326224763821e-05,
+        "rank_biserial_corr": -0.0241,
+        "significant_0_05": true
+      },
+      "acousticness": {
+        "hit_mean": 0.2787,
+        "not_hit_mean": 0.3344,
+        "hit_median": 0.154,
+        "not_hit_median": 0.194,
+        "u_statistic": 373732180.0,
+        "p_value": 4.765402515652914e-14,
+        "rank_biserial_corr": -0.0466,
+        "significant_0_05": true
+      },
+      "instrumentalness": {
+        "hit_mean": 0.0783,
+        "not_hit_mean": 0.185,
+        "hit_median": 0.0,
+        "not_hit_median": 0.0001,
+        "u_statistic": 328762564.0,
+        "p_value": 5.164019838488347e-156,
+        "rank_biserial_corr": -0.1613,
+        "significant_0_05": true
+      },
+      "liveness": {
+        "hit_mean": 0.1805,
+        "not_hit_mean": 0.2215,
+        "hit_median": 0.123,
+        "not_hit_median": 0.134,
+        "u_statistic": 359054675.0,
+        "p_value": 3.9730017658761066e-42,
+        "rank_biserial_corr": -0.084,
+        "significant_0_05": true
+      },
+      "valence": {
+        "hit_mean": 0.4844,
+        "not_hit_mean": 0.4677,
+        "hit_median": 0.476,
+        "not_hit_median": 0.455,
+        "u_statistic": 408286100.0,
+        "p_value": 1.654463392397557e-11,
+        "rank_biserial_corr": 0.0416,
+        "significant_0_05": true
+      },
+      "tempo": {
+        "hit_mean": 120.4399,
+        "not_hit_mean": 122.313,
+        "hit_median": 119.991,
+        "not_hit_median": 122.181,
+        "u_statistic": 375634201.0,
+        "p_value": 1.4522454096780243e-11,
+        "rank_biserial_corr": -0.0417,
+        "significant_0_05": true
+      },
+      "duration_min": {
+        "hit_mean": 3.6324,
+        "not_hit_mean": 3.8296,
+        "hit_median": 3.5003,
+        "not_hit_median": 3.5642,
+        "u_statistic": 377481643.0,
+        "p_value": 2.1043141752411457e-09,
+        "rank_biserial_corr": -0.037,
+        "significant_0_05": true
+      }
+    }
+  },
+  "genre_analysis": {
+    "unique_genre_count": 113,
+    "top_genres_by_count": [
+      {
+        "genre": "acoustic",
+        "track_count": 999,
+        "mean_popularity": 42.53,
+        "hit_rate_pct": 12.11
+      },
+      {
+        "genre": "cantopop",
+        "track_count": 999,
+        "mean_popularity": 34.75,
+        "hit_rate_pct": 1.0
+      },
+      {
+        "genre": "afrobeat",
+        "track_count": 999,
+        "mean_popularity": 24.41,
+        "hit_rate_pct": 0.9
+      },
+      {
+        "genre": "tango",
+        "track_count": 999,
+        "mean_popularity": 19.87,
+        "hit_rate_pct": 0.0
+      },
+      {
+        "genre": "ambient",
+        "track_count": 998,
+        "mean_popularity": 44.25,
+        "hit_rate_pct": 12.42
+      },
+      {
+        "genre": "forro",
+        "track_count": 998,
+        "mean_popularity": 41.83,
+        "hit_rate_pct": 0.2
+      },
+      {
+        "genre": "disney",
+        "track_count": 998,
+        "mean_popularity": 27.49,
+        "hit_rate_pct": 3.31
+      },
+      {
+        "genre": "study",
+        "track_count": 998,
+        "mean_popularity": 26.13,
+        "hit_rate_pct": 0.0
+      },
+      {
+        "genre": "bluegrass",
+        "track_count": 998,
+        "mean_popularity": 25.68,
+        "hit_rate_pct": 0.9
+      },
+      {
+        "genre": "heavy-metal",
+        "track_count": 997,
+        "mean_popularity": 26.18,
+        "hit_rate_pct": 0.7
+      },
+      {
+        "genre": "black-metal",
+        "track_count": 996,
+        "mean_popularity": 22.43,
+        "hit_rate_pct": 0.0
+      },
+      {
+        "genre": "breakbeat",
+        "track_count": 996,
+        "mean_popularity": 20.18,
+        "hit_rate_pct": 0.6
+      },
+      {
+        "genre": "anime",
+        "track_count": 995,
+        "mean_popularity": 48.78,
+        "hit_rate_pct": 14.97
+      },
+      {
+        "genre": "j-idol",
+        "track_count": 995,
+        "mean_popularity": 24.62,
+        "hit_rate_pct": 0.1
+      },
+      {
+        "genre": "chicago-house",
+        "track_count": 995,
+        "mean_popularity": 12.34,
+        "hit_rate_pct": 0.3
+      }
+    ],
+    "top_genres_by_hit_rate": [
+      {
+        "genre": "pop",
+        "track_count": 596,
+        "mean_popularity": 49.64,
+        "hit_rate_pct": 69.46
+      },
+      {
+        "genre": "metal",
+        "track_count": 231,
+        "mean_popularity": 56.66,
+        "hit_rate_pct": 60.17
+      },
+      {
+        "genre": "k-pop",
+        "track_count": 916,
+        "mean_popularity": 59.42,
+        "hit_rate_pct": 52.62
+      },
+      {
+        "genre": "hip-hop",
+        "track_count": 830,
+        "mean_popularity": 43.01,
+        "hit_rate_pct": 46.27
+      },
+      {
+        "genre": "electro",
+        "track_count": 590,
+        "mean_popularity": 34.66,
+        "hit_rate_pct": 44.24
+      },
+      {
+        "genre": "latino",
+        "track_count": 398,
+        "mean_popularity": 51.79,
+        "hit_rate_pct": 43.22
+      },
+      {
+        "genre": "edm",
+        "track_count": 693,
+        "mean_popularity": 40.5,
+        "hit_rate_pct": 42.57
+      },
+      {
+        "genre": "pop-film",
+        "track_count": 635,
+        "mean_popularity": 56.73,
+        "hit_rate_pct": 40.0
+      },
+      {
+        "genre": "singer-songwriter",
+        "track_count": 534,
+        "mean_popularity": 43.23,
+        "hit_rate_pct": 37.27
+      },
+      {
+        "genre": "hard-rock",
+        "track_count": 705,
+        "mean_popularity": 46.0,
+        "hit_rate_pct": 36.74
+      },
+      {
+        "genre": "indie-pop",
+        "track_count": 296,
+        "mean_popularity": 38.59,
+        "hit_rate_pct": 35.14
+      },
+      {
+        "genre": "house",
+        "track_count": 210,
+        "mean_popularity": 32.09,
+        "hit_rate_pct": 34.76
+      },
+      {
+        "genre": "chill",
+        "track_count": 962,
+        "mean_popularity": 54.1,
+        "hit_rate_pct": 33.58
+      },
+      {
+        "genre": "indie",
+        "track_count": 436,
+        "mean_popularity": 38.72,
+        "hit_rate_pct": 33.49
+      },
+      {
+        "genre": "alt-rock",
+        "track_count": 982,
+        "mean_popularity": 34.4,
+        "hit_rate_pct": 30.65
+      }
+    ],
+    "explicit_hit_rates": {
+      "non_explicit": {
+        "track_count": 82022,
+        "mean_popularity": 32.86,
+        "hit_count": 8461,
+        "hit_rate_pct": 10.32
+      },
+      "explicit": {
+        "track_count": 7703,
+        "mean_popularity": 36.89,
+        "hit_count": 1349,
+        "hit_rate_pct": 17.51
+      }
+    }
+  },
+  "generated_figures": [
+    "eda_popularity_distribution.png",
+    "eda_audio_distributions.png",
+    "eda_correlation_heatmaps.png",
+    "eda_genre_analysis.png",
+    "eda_hit_vs_nonhit_comparison.png"
+  ]
+}
