@@ -1,0 +1,201 @@
+# Danh sách công việc triển khai dự án (TASKS)
+
+Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự chuẩn của một dự án khai phá dữ liệu hoàn chỉnh (CRISP-DM), từ khởi tạo hạ tầng đến điều phối pipeline đầu cuối.
+
+**Tiến độ hiện tại:** Hoàn thành 3/9 task (Task 1, Task 2 và Task 3). Các task từ 4 đến 9 đang ở trạng thái chờ triển khai.
+
+---
+
+## Task 1: Khởi tạo dự án và cấu trúc nền tảng
+
+- **Trạng thái:** Đã hoàn thành
+- **Mục tiêu:** Thiết lập kiến trúc thư mục, cấu hình trung tâm, hệ thống ghi log, kiểm thử nền tảng và khởi tạo kho lưu trữ Git.
+- **Công việc chi tiết:**
+  - [x] Khởi tạo cấu trúc thư mục (`config/`, `data/`, `notebooks/`, `outputs/`, `src/`, `tests/`).
+  - [x] Tạo `.gitignore`, `.env.example`, `requirements.txt`, `pyproject.toml`.
+  - [x] Xây dựng cấu hình trung tâm tại `config/config.yaml` (tham số dữ liệu, danh sách 11 audio features, cấu hình phân loại, phân cụm, luật kết hợp).
+  - [x] Cài đặt module đọc cấu hình và chuẩn hóa đường dẫn (`src/config.py`).
+  - [x] Cài đặt hệ thống logging thống nhất (`src/utils/logger.py`).
+  - [x] Viết kiểm thử nền tảng (`tests/test_setup.py`) và tài liệu dự án (`README.md`).
+- **Tệp liên quan:**
+  - `config/config.yaml`
+  - `src/__init__.py`, `src/config.py`, `src/utils/logger.py`
+  - `tests/test_setup.py`
+  - `.gitignore`, `.env.example`, `pyproject.toml`, `requirements.txt`, `README.md`
+- **Tiêu chí hoàn thành:** `python -m pytest -v` chạy đạt toàn bộ kiểm thử khởi tạo; repository Git được khởi tạo trên nhánh `main`.
+- **Commit đã thực hiện:**
+  - `bdc1900 chore: initialize project structure and configuration`
+  - `120d453 docs: rewrite README as standalone project overview`
+
+---
+
+## Task 2: Thu thập dữ liệu và kiểm tra schema
+
+- **Trạng thái:** Đã hoàn thành
+- **Mục tiêu:** Tải dữ liệu từ nguồn Kaggle thống nhất hoặc nạp CSV cục bộ, chuẩn hóa tên cột và kiểm tra tính hợp lệ của schema trước khi đưa vào xử lý.
+- **Công việc chi tiết:**
+  - [x] Bổ sung mục `validation` (`required_metadata_columns`, `column_ranges`) và tên tệp đầu vào/báo cáo vào `config/config.yaml`.
+  - [x] Cài đặt chuẩn hóa tên cột (`normalize_raw_columns`), tải dữ liệu qua `kagglehub` (`download_kaggle_dataset`) và luồng nạp dữ liệu (`ingest_raw_data`) tại `src/data/ingest.py`.
+  - [x] Cài đặt kiểm tra schema, đếm giá trị thiếu, đếm bản ghi/ID trùng lặp và phát hiện giá trị ngoài miền cho phép (`validate_raw_dataset`, `save_validation_report`) tại `src/data/validate.py`.
+  - [x] Bổ sung giao diện dòng lệnh `python -m src.data.ingest` hỗ trợ `--input-csv`, `--force-download`, `--no-report`.
+  - [x] Viết bộ unit test kiểm tra đầy đủ các trường hợp nạp và kiểm định schema (`tests/test_data_ingestion.py`).
+- **Tệp liên quan:**
+  - `config/config.yaml`
+  - `src/data/__init__.py`, `src/data/ingest.py`, `src/data/validate.py`
+  - `tests/test_data_ingestion.py`
+- **Tiêu chí hoàn thành:** `python -m pytest -v` đạt 11/11 kiểm thử; `python -m src.data.ingest --help` hoạt động sạch không cảnh báo; xuất được `outputs/reports/raw_data_validation_report.json` khi có dữ liệu thô.
+- **Commit đã thực hiện:**
+  - `d677aec feat(data): implement data ingestion and schema validation`
+
+---
+
+## Task 3: Làm sạch dữ liệu và kiểm tra toàn vẹn
+
+- **Trạng thái:** Đã hoàn thành
+- **Mục tiêu:** Tạo tập dữ liệu sạch, nhất quán về kiểu dữ liệu và miền giá trị, loại bỏ dữ liệu lỗi mà không làm sai lệch phân phối tự nhiên của audio features.
+- **Công việc chi tiết:**
+  - [x] Loại bỏ bản ghi trùng lặp theo `track_id` (ưu tiên giữ bản ghi có `popularity` cao hơn hoặc thông tin đầy đủ hơn) và loại bỏ bản ghi trùng hoàn toàn.
+  - [x] Loại bỏ các dòng thiếu 11 audio features hoặc thiếu các cột định danh cốt lõi (`track_id`, `track_name`, `artists`, `track_genre`, `popularity`).
+  - [x] Chuẩn hóa kiểu dữ liệu (ép kiểu `explicit` về boolean/int, chuẩn hóa chuỗi thể loại về dạng viết thường và bỏ khoảng trắng thừa, tính thêm `duration_min` từ `duration_ms`).
+  - [x] Lọc các bản ghi vi phạm miền giá trị nghiệp vụ theo `validation.column_ranges` trong `config/config.yaml`.
+  - [x] Xử lý ngoại lệ có chọn lọc: áp dụng giới hạn IQR cho `loudness` và `tempo`, đồng thời giữ nguyên không cắt IQR đối với các cột trong `skewed_features_no_iqr_clip` (`instrumentalness`, `speechiness`, `liveness`).
+  - [x] Lưu dữ liệu đã làm sạch vào `data/interim/spotify_cleaned.csv` và báo cáo thống kê số dòng trước/sau làm sạch vào `outputs/reports/cleaning_report.json`.
+  - [x] Viết unit test kiểm tra loại trùng lặp, giữ nguyên cột lệch phân phối và kiểm chứng đầu ra sạch hoàn toàn (0 NaN).
+- **Tệp liên quan:**
+  - `src/data/clean.py`
+  - `tests/test_data_cleaning.py`
+  - `data/interim/spotify_cleaned.csv` (output)
+  - `outputs/reports/cleaning_report.json` (output)
+- **Tiêu chí hoàn thành:** Tập `spotify_cleaned.csv` không còn giá trị NaN ở các cột bắt buộc, không còn trùng `track_id`, mọi giá trị nằm trong miền hợp lệ và toàn bộ unit test đạt 100%.
+- **Commit đã thực hiện:**
+  - `996b24e feat(cleaning): implement data cleaning and integrity checks`
+
+---
+
+## Task 4: Phân tích khám phá dữ liệu (EDA)
+
+- **Trạng thái:** Chưa thực hiện
+- **Mục tiêu:** Hiểu sâu phân phối từng đặc trưng âm học, mối tương quan giữa các biến và sự khác biệt giữa nhóm bài hát Hit với Not Hit theo thể loại.
+- **Công việc chi tiết:**
+  - [ ] Tính bảng thống kê mô tả (mean, median, std, min, max, skewness, phân vị) cho 11 audio features, `popularity` và `duration_ms`.
+  - [ ] Vẽ biểu đồ phân phối đơn biến (histogram kết hợp KDE và boxplot) cho các audio features.
+  - [ ] Tính và vẽ heatmap ma trận tương quan đa biến (Pearson/Spearman) giữa các audio features và `popularity`.
+  - [ ] Phân tích phân bố theo `track_genre`: Top thể loại có số lượng bài nhiều nhất và Top thể loại có tỷ lệ Hit (`popularity >= 70`) cao nhất.
+  - [ ] So sánh phân phối audio features giữa hai nhóm Hit và Not Hit.
+  - [ ] Đóng gói hàm phân tích tự động tại `src/eda/analyze.py`, xuất `outputs/reports/eda_summary.json` và các biểu đồ PNG vào `outputs/figures/`, đồng thời xây dựng notebook trình bày trực quan.
+  - [ ] Viết unit test kiểm tra các hàm tổng hợp thống kê và xuất file báo cáo/biểu đồ EDA.
+- **Tệp liên quan:**
+  - `src/eda/__init__.py`, `src/eda/analyze.py`
+  - `notebooks/01_eda.ipynb`
+  - `tests/test_eda.py`
+  - `outputs/reports/eda_summary.json` (output)
+  - `outputs/figures/` (output)
+- **Tiêu chí hoàn thành:** Sinh đầy đủ các biểu đồ EDA rõ nét và tệp tóm tắt `eda_summary.json`; kiểm thử EDA chạy đạt.
+- **Thông điệp commit đề xuất:** `feat(eda): add statistical summaries and EDA visualizations`
+
+---
+
+## Task 5: Kỹ thuật đặc trưng và tách tập Train/Test
+
+- **Trạng thái:** Chưa thực hiện
+- **Mục tiêu:** Tạo biến mục tiêu, trích xuất đặc trưng hữu ích (bao gồm thể loại), tách tập dữ liệu hợp lý và xây dựng bộ tiền xử lý không rò rỉ dữ liệu (`No Data Leakage`).
+- **Công việc chi tiết:**
+  - [ ] Tạo biến mục tiêu nhị phân `is_hit` từ `popularity >= 70` (ngưỡng lấy từ `classification.hit_popularity_threshold`).
+  - [ ] Rút gọn cột `track_genre`: giữ Top-N thể loại phổ biến nhất theo `features.top_n_genres` (`20`) và gộp phần còn lại thành nhóm `other` (tính danh sách Top-N chỉ trên tập train để tránh rò rỉ).
+  - [ ] Loại bỏ các cột gây rò rỉ đáp án (`popularity`, `track_id`, `track_name`, `artists`, v.v.) khỏi ma trận đặc trưng `X`.
+  - [ ] Thực hiện tách tập Train/Test theo tỷ lệ `80/20` với `stratify=y` và `random_state=42` trước khi thực hiện bất kỳ bước fit scaler hoặc encoder nào.
+  - [ ] Xây dựng `sklearn.compose.ColumnTransformer` kết hợp `StandardScaler` cho đặc trưng số và `OneHotEncoder(handle_unknown="ignore")` cho cột thể loại đã rút gọn và `explicit`.
+  - [ ] Lưu thông số tách tập hoặc bộ dữ liệu đã gắn nhãn tập (`train`/`test`) phục vụ tái lập và viết unit test kiểm tra không rò rỉ dữ liệu.
+- **Tệp liên quan:**
+  - `src/features/__init__.py`, `src/features/build_features.py`
+  - `tests/test_features.py`
+- **Tiêu chí hoàn thành:** `ColumnTransformer` chỉ được `fit` trên tập Train, số chiều đầu ra ổn định với `top_n_genres + 1` cột thể loại, tỷ lệ Hit giữa Train và Test cân bằng, unit test đạt 100%.
+- **Thông điệp commit đề xuất:** `feat(features): add feature engineering and preprocessing pipeline`
+
+---
+
+## Task 6: Huấn luyện và đánh giá mô hình Phân loại (Classification)
+
+- **Trạng thái:** Chưa thực hiện
+- **Mục tiêu:** Huấn luyện, kiểm chứng chéo và so sánh nhiều thuật toán phân loại bài hát Hit/Not Hit nhằm chọn ra mô hình có hiệu năng tổng quát tốt nhất.
+- **Công việc chi tiết:**
+  - [ ] Xây dựng `sklearn.pipeline.Pipeline` gắn liền bước tiền xử lý từ Task 5 với từng mô hình để đảm bảo an toàn trong Cross-Validation.
+  - [ ] Huấn luyện và so sánh ít nhất 4 mô hình: Logistic Regression (baseline), Decision Tree, Random Forest và Gradient Boosting (xử lý mất cân bằng lớp bằng `class_weight="balanced"` hoặc trọng số mẫu).
+  - [ ] Đánh giá trên tập Train bằng Stratified 5-Fold Cross-Validation (`roc_auc`, `f1`, `precision`, `recall`).
+  - [ ] Đánh giá mô hình tốt nhất và các mô hình đối chứng trên tập Test độc lập: Classification Report, ROC-AUC, PR-AUC, Confusion Matrix và biểu đồ đường cong ROC/PR.
+  - [ ] Trích xuất và vẽ biểu đồ Feature Importance (bao gồm cả nhóm đặc trưng thể loại và audio features).
+  - [ ] Lưu mô hình tốt nhất (`outputs/models/hit_classifier.joblib`), bảng so sánh metrics (`outputs/reports/classification_metrics.json`) và tệp dự đoán trung thực có cột `split` (`train`/`test`) tại `data/processed/spotify_classification_predictions.csv`.
+  - [ ] Viết unit test kiểm tra luồng train, lưu/tải model `.joblib` và cấu trúc file metrics.
+- **Tệp liên quan:**
+  - `src/models/__init__.py`, `src/models/train_classification.py`, `src/models/evaluate_classification.py`
+  - `tests/test_classification.py`
+  - `outputs/models/hit_classifier.joblib` (output)
+  - `outputs/reports/classification_metrics.json` (output)
+  - `data/processed/spotify_classification_predictions.csv` (output)
+- **Tiêu chí hoàn thành:** Có bảng so sánh khách quan giữa các mô hình qua CV và Test set, biểu đồ đánh giá được lưu vào `outputs/figures/`, dự đoán tập Test tách biệt rõ khỏi tập Train.
+- **Thông điệp commit đề xuất:** `feat(classification): implement multi-model training and evaluation`
+
+---
+
+## Task 7: Phân cụm bài hát (Clustering)
+
+- **Trạng thái:** Chưa thực hiện
+- **Mục tiêu:** Khám phá các nhóm phong cách âm nhạc tự nhiên dựa trên đặc trưng âm học và đối chiếu giữa nhiều thuật toán phân cụm.
+- **Công việc chi tiết:**
+  - [ ] Chuẩn hóa 11 audio features bằng `StandardScaler` cho bài toán phân cụm.
+  - [ ] Chạy K-Means trong khoảng `k_min=2` đến `k_max=10`, ghi nhận và vẽ biểu đồ Elbow (Inertia), Silhouette Score, Calinski-Harabasz Index và Davies-Bouldin Index để chọn số cụm K tối ưu.
+  - [ ] Thử nghiệm thuật toán đối chứng (Agglomerative Clustering hoặc DBSCAN trên tập mẫu/toàn bộ dữ liệu) để kiểm tra độ ổn định cấu trúc cụm.
+  - [ ] Phân tích hồ sơ từng cụm (`cluster_profiles.csv`): giá trị trung bình các audio features, số lượng bài, tỷ lệ Hit trong từng cụm và Top thể loại đặc trưng của cụm.
+  - [ ] Trực quan hóa phân cụm bằng PCA 2D scatter plot và Radar Chart cho từng cụm vào `outputs/figures/`.
+  - [ ] Xuất dữ liệu gắn nhãn cụm `data/processed/spotify_with_clusters.csv` và viết unit test kiểm tra phân cụm.
+- **Tệp liên quan:**
+  - `src/models/clustering.py`
+  - `tests/test_clustering.py`
+  - `data/processed/spotify_with_clusters.csv` (output)
+  - `outputs/reports/cluster_profiles.csv` (output)
+  - `outputs/figures/` (output)
+- **Tiêu chí hoàn thành:** Lựa chọn K có cơ sở định lượng từ nhiều chỉ số đánh giá, bảng hồ sơ cụm giải thích được đặc trưng từng nhóm nhạc, unit test đạt 100%.
+- **Thông điệp commit đề xuất:** `feat(clustering): implement K-Means clustering and cluster profiling`
+
+---
+
+## Task 8: Khai phá luật kết hợp (Association Rules)
+
+- **Trạng thái:** Chưa thực hiện
+- **Mục tiêu:** Phát hiện các quy luật đồng xuất hiện có ý nghĩa giữa các đặc trưng âm học, cụm nhạc và trạng thái Hit bằng thuật toán FP-Growth.
+- **Công việc chi tiết:**
+  - [ ] Rời rạc hóa các audio features liên tục theo phân vị (Low, Medium, High dựa trên `qcut` hoặc ngưỡng miền giá trị hợp lý) thay vì chỉ giữ một nửa nhị phân.
+  - [ ] Bổ sung các hạng mục ngữ cảnh (`is_hit=Hit` / `is_hit=NotHit`, nhãn `cluster_k`) vào giỏ giao dịch (transaction encoding).
+  - [ ] Chạy thuật toán FP-Growth (`mlxtend.frequent_patterns.fpgrowth`) với tham số `min_support`, `max_len` từ `config/config.yaml`.
+  - [ ] Sinh luật kết hợp (`association_rules`) và lọc theo `min_confidence` và `min_lift` để loại bỏ các luật tầm thường.
+  - [ ] Tách hai nhóm kết quả: luật tổng quát về đặc trưng âm học và luật có vế phải là `is_hit=Hit` để phục vụ diễn giải.
+  - [ ] Xuất `outputs/reports/frequent_itemsets.csv`, `outputs/reports/association_rules.csv` và vẽ biểu đồ phân tán Support - Confidence - Lift vào `outputs/figures/`.
+  - [ ] Viết unit test kiểm tra biến đổi transaction, sinh tập phổ biến và lọc luật theo Lift.
+- **Tệp liên quan:**
+  - `src/models/association_rules.py`
+  - `tests/test_association_rules.py`
+  - `outputs/reports/frequent_itemsets.csv` (output)
+  - `outputs/reports/association_rules.csv` (output)
+  - `outputs/figures/` (output)
+- **Tiêu chí hoàn thành:** Sinh được tập luật có kiểm soát về số lượng và chất lượng (`Lift >= 1.2`), loại bỏ luật trùng lặp vô nghĩa, unit test đạt 100%.
+- **Thông điệp commit đề xuất:** `feat(rules): implement FP-Growth association rules mining`
+
+---
+
+## Task 9: Điều phối pipeline đầu cuối và báo cáo tổng hợp
+
+- **Trạng thái:** Chưa thực hiện
+- **Mục tiêu:** Kết nối toàn bộ các bước từ nạp dữ liệu đến mô hình hóa thành một lệnh chạy thống nhất, xuất dữ liệu tổng hợp cho dashboard và hoàn thiện báo cáo kết quả.
+- **Công việc chi tiết:**
+  - [ ] Xây dựng điểm chạy thống nhất `src/pipeline.py` hỗ trợ `python -m src.pipeline` và tùy chọn `--stage` (`ingest`, `clean`, `eda`, `classify`, `cluster`, `rules`, `all`).
+  - [ ] Tổng hợp bảng dữ liệu sạch phục vụ trực quan hóa BI (`data/processed/spotify_bi_dashboard.csv`) kết hợp metadata bài hát, nhãn thực tế/dự đoán tập test, nhãn cụm và hồ sơ phân cụm.
+  - [ ] Tạo notebook tổng hợp kết quả và phân tích insights cuối cùng (`notebooks/02_final_report.ipynb`).
+  - [ ] Viết kiểm thử tích hợp end-to-end (`tests/test_pipeline.py`) chạy toàn bộ pipeline trên tập dữ liệu mẫu tổng hợp.
+  - [ ] Cập nhật hoàn chỉnh `README.md` với hướng dẫn chạy toàn bộ pipeline và tóm tắt kết quả đạt được.
+- **Tệp liên quan:**
+  - `src/pipeline.py`
+  - `notebooks/02_final_report.ipynb`
+  - `tests/test_pipeline.py`
+  - `README.md`
+- **Tiêu chí hoàn thành:** Chạy `python -m src.pipeline --stage all` thành công từ đầu đến cuối; toàn bộ unit test và integration test đều đạt.
+- **Thông điệp commit đề xuất:** `feat(pipeline): add end-to-end pipeline runner and final report`
