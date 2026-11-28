@@ -5,8 +5,33 @@ project:
 data:
   primary_kaggle_dataset: "maharshipandya/-spotify-tracks-dataset"
   raw_dir: "data/raw"
+  raw_filename: "spotify_tracks.csv"
   interim_dir: "data/interim"
   processed_dir: "data/processed"
+  validation_report_filename: "raw_data_validation_report.json"
+
+validation:
+  required_metadata_columns:
+    - track_id
+    - artists
+    - track_name
+    - popularity
+    - duration_ms
+    - explicit
+    - track_genre
+  column_ranges:
+    popularity: [0, 100]
+    danceability: [0.0, 1.0]
+    energy: [0.0, 1.0]
+    speechiness: [0.0, 1.0]
+    acousticness: [0.0, 1.0]
+    instrumentalness: [0.0, 1.0]
+    liveness: [0.0, 1.0]
+    valence: [0.0, 1.0]
+    key: [-1, 11]
+    mode: [0, 1]
+    tempo: [0.0, 300.0]
+    duration_ms: [1, 3600000]
 
 features:
   audio_features:
