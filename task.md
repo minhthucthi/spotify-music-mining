@@ -2,7 +2,7 @@
 
 Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự chuẩn của một dự án khai phá dữ liệu hoàn chỉnh (CRISP-DM), từ khởi tạo hạ tầng đến điều phối pipeline đầu cuối.
 
-**Tiến độ hiện tại:** Hoàn thành 3/9 task (Task 1, Task 2 và Task 3). Các task từ 4 đến 9 đang ở trạng thái chờ triển khai.
+**Tiến độ hiện tại:** Hoàn thành 4/9 task (Task 1 đến Task 4). Các task từ 5 đến 9 đang ở trạng thái chờ triển khai.
 
 ---
 
@@ -74,16 +74,16 @@ Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự 
 
 ## Task 4: Phân tích khám phá dữ liệu (EDA)
 
-- **Trạng thái:** Chưa thực hiện
-- **Mục tiêu:** Hiểu sâu phân phối từng đặc trưng âm học, mối tương quan giữa các biến và sự khác biệt giữa nhóm bài hát Hit với Not Hit theo thể loại.
+- **Trạng thái:** Đã hoàn thành
+- **Mục tiêu:** Hiểu sâu phân phối từng đặc trưng âm học, mối tương quan giữa các biến, ảnh hưởng của nhóm `popularity == 0` và sự khác biệt giữa nhóm bài hát Hit với Not Hit theo thể loại.
 - **Công việc chi tiết:**
-  - [ ] Tính bảng thống kê mô tả (mean, median, std, min, max, skewness, phân vị) cho 11 audio features, `popularity` và `duration_ms`.
-  - [ ] Vẽ biểu đồ phân phối đơn biến (histogram kết hợp KDE và boxplot) cho các audio features.
-  - [ ] Tính và vẽ heatmap ma trận tương quan đa biến (Pearson/Spearman) giữa các audio features và `popularity`.
-  - [ ] Phân tích phân bố theo `track_genre`: Top thể loại có số lượng bài nhiều nhất và Top thể loại có tỷ lệ Hit (`popularity >= 70`) cao nhất.
-  - [ ] So sánh phân phối audio features giữa hai nhóm Hit và Not Hit.
-  - [ ] Đóng gói hàm phân tích tự động tại `src/eda/analyze.py`, xuất `outputs/reports/eda_summary.json` và các biểu đồ PNG vào `outputs/figures/`, đồng thời xây dựng notebook trình bày trực quan.
-  - [ ] Viết unit test kiểm tra các hàm tổng hợp thống kê và xuất file báo cáo/biểu đồ EDA.
+  - [x] Tính bảng thống kê mô tả (mean, median, std, min, max, skewness, kurtosis, phân vị) cho 11 audio features, `popularity`, `duration_ms` và `duration_min`.
+  - [x] Vẽ biểu đồ phân phối đơn biến (histogram kết hợp KDE) cho các audio features, `duration_min` và `popularity` (kèm phân tích nhóm `popularity == 0`).
+  - [x] Tính và vẽ heatmap ma trận tương quan đa biến (Pearson và Spearman) giữa các audio features, `duration_min` và `popularity`.
+  - [x] Phân tích phân bố theo `track_genre` và `explicit`: Top thể loại có số lượng bài nhiều nhất và Top thể loại có tỷ lệ Hit (`popularity >= 60`, đối chiếu thêm ngưỡng `>= 70`) cao nhất.
+  - [x] So sánh phân phối audio features giữa hai nhóm Hit và Not Hit kèm kiểm định phi tham số Mann-Whitney U và hệ số ảnh hưởng `rank_biserial_corr`.
+  - [x] Đóng gói hàm phân tích tự động tại `src/eda/analyze.py`, xuất `outputs/reports/eda_summary.json` và 5 biểu đồ PNG vào `outputs/figures/`, đồng thời xây dựng notebook `notebooks/01_eda.ipynb`.
+  - [x] Viết unit test kiểm tra các hàm tổng hợp thống kê, kiểm định và xuất file báo cáo/biểu đồ EDA (`tests/test_eda.py`).
 - **Tệp liên quan:**
   - `src/eda/__init__.py`, `src/eda/analyze.py`
   - `notebooks/01_eda.ipynb`
@@ -91,7 +91,8 @@ Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự 
   - `outputs/reports/eda_summary.json` (output)
   - `outputs/figures/` (output)
 - **Tiêu chí hoàn thành:** Sinh đầy đủ các biểu đồ EDA rõ nét và tệp tóm tắt `eda_summary.json`; kiểm thử EDA chạy đạt.
-- **Thông điệp commit đề xuất:** `feat(eda): add statistical summaries and EDA visualizations`
+- **Commit đã thực hiện:**
+  - `8c52ee4 feat(eda): add statistical summaries and EDA visualizations`
 
 ---
 
@@ -100,7 +101,7 @@ Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự 
 - **Trạng thái:** Chưa thực hiện
 - **Mục tiêu:** Tạo biến mục tiêu, trích xuất đặc trưng hữu ích (bao gồm thể loại), tách tập dữ liệu hợp lý và xây dựng bộ tiền xử lý không rò rỉ dữ liệu (`No Data Leakage`).
 - **Công việc chi tiết:**
-  - [ ] Tạo biến mục tiêu nhị phân `is_hit` từ `popularity >= 70` (ngưỡng lấy từ `classification.hit_popularity_threshold`).
+  - [ ] Tạo biến mục tiêu nhị phân `is_hit` từ `popularity >= 60` (ngưỡng lấy từ `classification.hit_popularity_threshold`).
   - [ ] Rút gọn cột `track_genre`: giữ Top-N thể loại phổ biến nhất theo `features.top_n_genres` (`20`) và gộp phần còn lại thành nhóm `other` (tính danh sách Top-N chỉ trên tập train để tránh rò rỉ).
   - [ ] Loại bỏ các cột gây rò rỉ đáp án (`popularity`, `track_id`, `track_name`, `artists`, v.v.) khỏi ma trận đặc trưng `X`.
   - [ ] Thực hiện tách tập Train/Test theo tỷ lệ `80/20` với `stratify=y` và `random_state=42` trước khi thực hiện bất kỳ bước fit scaler hoặc encoder nào.
