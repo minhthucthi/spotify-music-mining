@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing & linting caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# Environment & credentials
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Data directories (keep .gitkeep only)
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.csv
+*.parquet
+*.zip
+
+# Trained model binaries (keep .gitkeep only)
+outputs/models/*.joblib
+outputs/models/*.pkl
+outputs/models/*.h5

@@ -1,0 +1,49 @@
+project:
+  name: "spotify-music-mining"
+  random_state: 42
+
+data:
+  primary_kaggle_dataset: "maharshipandya/-spotify-tracks-dataset"
+  raw_dir: "data/raw"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+
+features:
+  audio_features:
+    - danceability
+    - energy
+    - key
+    - loudness
+    - mode
+    - speechiness
+    - acousticness
+    - instrumentalness
+    - liveness
+    - valence
+    - tempo
+  skewed_features_no_iqr_clip:
+    - instrumentalness
+    - speechiness
+    - liveness
+  top_n_genres: 20
+
+classification:
+  target_col: "is_hit"
+  hit_popularity_threshold: 70
+  test_size: 0.2
+  cv_folds: 5
+
+clustering:
+  k_min: 2
+  k_max: 10
+
+association_rules:
+  min_support: 0.05
+  min_confidence: 0.4
+  min_lift: 1.2
+  max_len: 4
+
+outputs:
+  figures_dir: "outputs/figures"
+  models_dir: "outputs/models"
+  reports_dir: "outputs/reports"

@@ -1,0 +1,9 @@
+[project]
+name = "spotify-music-mining"
+version = "0.1.0"
+description = "End-to-end Spotify music data mining pipeline (classification, clustering, association rules)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
