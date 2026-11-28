@@ -1,63 +1,134 @@
 # Spotify Music Data Mining
 
-Dự án khai phá dữ liệu âm nhạc Spotify theo quy trình chuẩn CRISP-DM và kiến trúc module hóa, giải quyết 3 bài toán: Phân loại bài hát Hit/Not Hit (Classification), Phân cụm đặc trưng âm học (Clustering) và Khai phá luật kết hợp (Association Rules).
+Dự án khai phá dữ liệu âm nhạc Spotify sử dụng các thuật toán Classification (Decision Tree, Random Forest, Gradient Boosting), Clustering (K-Means, DBSCAN/Hierarchical) và Association Rules (FP-Growth) để phân tích đặc điểm âm học và khám phá quy luật trong âm nhạc.
 
-## Các điểm tối ưu so với phiên bản ban đầu
+## Tổng quan dự án
 
-1. **Nguồn dữ liệu thống nhất:** Sử dụng 1 bộ dữ liệu Kaggle chuẩn có sẵn đầy đủ cả metadata lẫn 11 audio features (`maharshipandya/-spotify-tracks-dataset`), loại bỏ việc ghép chắp vá từ nhiều nguồn lệch schema.
-2. **Không điền khuyết giả tạo:** Loại bỏ cách điền audio features bằng trung bình nghệ sĩ (`artist_name`) và nội suy tuyến tính (`interpolate(method='linear')`) trên dữ liệu không phải chuỗi thời gian.
-3. **Chống rò rỉ dữ liệu (No Data Leakage):** Mọi phép biến đổi phụ thuộc phân phối dữ liệu (`MinMaxScaler`, `StandardScaler`, imputer nếu có) chỉ được fit trên tập huấn luyện (`X_train`) thông qua `sklearn.pipeline.Pipeline` sau khi đã tách tập train/test.
-4. **Xử lý ngoại lệ có chọn lọc:** Không cắt ngưỡng `1.5 * IQR` đối với các đặc trưng lệch tự nhiên (`instrumentalness`, `speechiness`, `liveness`).
-5. **Tận dụng đặc trưng thể loại (Genre):** Giữ lại Top-N thể loại phổ biến nhất (`top_n_genres: 20`) và nhóm phần còn lại thành `other` thay vì tạo hàng trăm cột one-hot rồi loại bỏ trước khi huấn luyện.
-6. **Đánh giá mô hình chặt chẽ:** So sánh nhiều mô hình (Decision Tree, Random Forest, Gradient Boosting / Logistic Regression), đánh giá bằng Stratified K-Fold Cross-Validation, ROC-AUC, Precision-Recall, và chỉ xuất dự đoán trung thực trên tập kiểm thử (hoặc out-of-fold).
-7. **Phân cụm và luật kết hợp tinh gọn:** Kết hợp K-Means với thuật toán đối chứng (Hierarchical / DBSCAN), phân tích hồ sơ cụm chi tiết; rời rạc hóa đặc trưng theo phân vị (Low/Medium/High) và lọc luật kết hợp có ý nghĩa (`Lift > 1.2`).
+**Mục tiêu:**
+- Thu thập, kiểm tra chất lượng, làm sạch và trực quan hóa dữ liệu âm nhạc.
+- Phân loại bài hát Hit hay Not Hit dựa trên đặc trưng âm học và thể loại.
+- Phân cụm bài hát dựa trên tính chất âm thanh bằng thuật toán học không giám sát.
+- Khai phá luật kết hợp giữa các đặc trưng âm học bằng FP-Growth.
+- Rút ra insights phục vụ hệ thống gợi ý và sản xuất âm nhạc.
 
-## Cấu trúc thư mục
+**Dữ liệu:**
+- Nguồn dữ liệu chính từ Kaggle: `maharshipandya/-spotify-tracks-dataset`.
+- Bao gồm đầy đủ metadata bài hát (`track_id`, `artists`, `track_name`, `popularity`, `duration_ms`, `explicit`, `track_genre`) và 11 đặc trưng âm học (Audio Features).
+
+## Quy trình thực hiện (CRISP-DM)
+
+1. **Data Ingestion & Validation** (`src/data/ingest.py`, `src/data/validate.py`):
+   - Tải dữ liệu từ Kaggle hoặc đọc file CSV trong `data/raw/`.
+   - Chuẩn hóa tên cột, kiểm tra schema, trùng lặp, giá trị thiếu và miền giá trị hợp lệ.
+   - Xuất báo cáo chất lượng dữ liệu thô vào `outputs/reports/`.
+2. **Data Cleaning**:
+   - Loại bỏ bản ghi trùng lặp hoặc thiếu đặc trưng âm học.
+   - Chuẩn hóa kiểu dữ liệu và xử lý ngoại lệ phù hợp với từng phân phối đặc trưng.
+3. **Exploratory Data Analysis (EDA)**:
+   - Phân tích thống kê mô tả và phân phối từng thuộc tính âm học.
+   - Phân tích ma trận tương quan đa biến, thể loại nhạc và mức độ phổ biến.
+4. **Feature Engineering**:
+   - Tạo biến mục tiêu `is_hit` (`popularity >= 70`).
+   - Mã hóa nhóm thể loại phổ biến (`top_n_genres`) và thiết lập pipeline tiền xử lý tách biệt tập train/test để tránh rò rỉ dữ liệu.
+5. **Classification**:
+   - Huấn luyện và so sánh các mô hình phân loại (Decision Tree, Random Forest, Gradient Boosting) với Stratified K-Fold Cross-Validation.
+   - Đánh giá bằng Precision, Recall, F1-Score, ROC-AUC, Confusion Matrix và Feature Importance.
+6. **Clustering**:
+   - Phân nhóm bài hát bằng K-Means (tối ưu số cụm K bằng Elbow Method, Silhouette Score, Calinski-Harabasz) và đối chứng với DBSCAN/Hierarchical.
+   - Trực quan hóa cụm bằng PCA 2D và Radar Chart.
+7. **Association Rules**:
+   - Rời rạc hóa các đặc trưng âm học theo phân vị (Low/Medium/High).
+   - Tìm tập phổ biến và sinh luật kết hợp bằng FP-Growth dựa trên Support, Confidence và Lift.
+
+## Audio Features (11 đặc điểm)
+
+| Feature | Mô tả |
+|---|---|
+| `danceability` | 0.0 - 1.0: Mức độ phù hợp để nhảy dựa trên nhịp độ và độ ổn định |
+| `energy` | 0.0 - 1.0: Cường độ và mức độ sôi động của bài hát |
+| `key` | -1 - 11: Tông nhạc chuẩn Pitch Class (C, C#, D, ..., B) |
+| `loudness` | dB: Độ lớn âm thanh trung bình của toàn bài hát |
+| `mode` | 0 hoặc 1: Gam trưởng (1 - Major) hay gam thứ (0 - Minor) |
+| `speechiness` | 0.0 - 1.0: Tỷ lệ lời nói xuất hiện trong bản thu |
+| `acousticness` | 0.0 - 1.0: Mức độ âm thanh mộc (không sử dụng nhạc cụ điện tử) |
+| `instrumentalness` | 0.0 - 1.0: Mức độ không có giọng hát (nhạc không lời) |
+| `liveness` | 0.0 - 1.0: Xác suất bản thu có khán giả / thu âm trực tiếp |
+| `valence` | 0.0 - 1.0: Sắc thái cảm xúc tích cực (vui) hay tiêu cực (buồn) |
+| `tempo` | BPM: Nhịp độ ước lượng của bài hát |
+
+## Cấu trúc dự án
 
 ```text
 spotify-music-mining/
 ├── config/
-│   └── config.yaml          # Cấu hình trung tâm cho toàn bộ pipeline
+│   └── config.yaml
 ├── data/
-│   ├── raw/                 # Dữ liệu thô tải về
-│   ├── interim/             # Dữ liệu trung gian sau làm sạch
-│   └── processed/           # Dữ liệu đầu vào/đầu ra cho ML
-├── notebooks/               # Notebooks khám phá dữ liệu và trực quan hóa báo cáo
+│   ├── raw/
+│   ├── interim/
+│   └── processed/
+├── notebooks/
 ├── outputs/
-│   ├── figures/             # Biểu đồ xuất ra
-│   ├── models/              # Mô hình đã huấn luyện (.joblib)
-│   └── reports/             # Báo cáo đánh giá metrics, cluster profiles, rules
+│   ├── figures/
+│   ├── models/
+│   └── reports/
 ├── src/
 │   ├── __init__.py
-│   ├── config.py            # Đọc config.yaml và chuẩn hóa đường dẫn
+│   ├── config.py
+│   ├── data/
+│   │   ├── __init__.py
+│   │   ├── ingest.py
+│   │   └── validate.py
 │   └── utils/
 │       ├── __init__.py
-│       └── logger.py        # Cấu hình logging thống nhất
+│       └── logger.py
 ├── tests/
 │   ├── __init__.py
-│   └── test_setup.py        # Kiểm thử cấu hình và khởi tạo dự án
-├── .env.example             # Mẫu biến môi trường (Kaggle / Spotify API)
+│   ├── test_setup.py
+│   └── test_data_ingestion.py
+├── .env.example
 ├── .gitignore
 ├── pyproject.toml
 ├── requirements.txt
 └── README.md
 ```
 
-## Lộ trình triển khai theo giai đoạn (Workflow chuẩn)
+## Cài đặt và chạy
 
-- **Giai đoạn 1 - Project Setup & Architecture** (Đã hoàn thành): Thiết lập cấu trúc thư mục, cấu hình trung tâm (`config/config.yaml`), logging, kiểm thử nền tảng và khởi tạo Git.
-- **Giai đoạn 2 - Data Ingestion & Schema Validation** (Kế hoạch): Tải dữ liệu từ nguồn Kaggle thống nhất, kiểm tra schema, kiểu dữ liệu, trùng lặp `track_id` và xuất báo cáo chất lượng dữ liệu đầu vào.
-- **Giai đoạn 3 - Data Cleaning & Integrity** (Kế hoạch): Làm sạch bản ghi thiếu/trùng lặp, chuẩn hóa đơn vị và kiểu dữ liệu, xử lý ngoại lệ hợp lý (bảo toàn nhóm đặc trưng lệch phân phối).
-- **Giai đoạn 4 - Exploratory Data Analysis (EDA)** (Kế hoạch): Phân tích phân phối đơn biến, tương quan đa biến, phân tích thể loại, độ phổ biến và xuất các biểu đồ phân tích.
-- **Giai đoạn 5 - Feature Engineering & Anti-Leakage Split** (Kế hoạch): Tạo nhãn `is_hit`, mã hóa Top-N thể loại, tách tập Train/Test theo `stratify` trước khi fit bất kỳ bộ biến đổi dữ liệu nào.
-- **Giai đoạn 6 - Classification Modeling & Evaluation** (Kế hoạch): Xây dựng `Pipeline` huấn luyện và so sánh Decision Tree, Random Forest, Gradient Boosting với Stratified K-Fold CV, ROC-AUC, Confusion Matrix và Feature Importance.
-- **Giai đoạn 7 - Clustering Analysis** (Kế hoạch): Tối ưu số cụm K-Means (Elbow, Silhouette, Calinski-Harabasz), đối chứng với DBSCAN/Hierarchical, phân tích đặc trưng từng cụm qua PCA/Radar chart.
-- **Giai đoạn 8 - Association Rules Mining** (Kế hoạch): Rời rạc hóa đặc trưng theo phân vị (Low/Medium/High), chạy FP-Growth, lọc luật không tầm thường theo Support/Confidence/Lift và diễn giải kết quả.
-- **Giai đoạn 9 - Pipeline Orchestration & Reporting** (Kế hoạch): Ghép thành script chạy end-to-end, xuất báo cáo tổng hợp và dữ liệu sạch cho dashboard (Power BI).
-
-## Cài đặt và kiểm thử
-
+### 1. Cài đặt thư viện
 ```bash
 pip install -r requirements.txt
-pytest
 ```
+
+### 2. Cấu hình biến môi trường (tùy chọn khi tải từ Kaggle hoặc gọi API)
+```bash
+cp .env.example .env
+# Điền KAGGLE_USERNAME và KAGGLE_KEY nếu cần xác thực Kaggle
+```
+
+### 3. Thu thập và kiểm tra dữ liệu thô
+```bash
+# Tải tự động từ Kaggle (hoặc đọc lại nếu đã có trong data/raw/)
+python -m src.data.ingest
+
+# Hoặc nạp trực tiếp từ một file CSV local có sẵn
+python -m src.data.ingest --input-csv path/to/spotify_tracks.csv
+```
+
+### 4. Chạy kiểm thử
+```bash
+python -m pytest -v
+```
+
+## Thư viện chính
+
+| Thư viện | Phiên bản tối thiểu | Mục đích |
+|---|---|---|
+| `pandas` | >=2.0.0 | Xử lý dữ liệu dạng bảng |
+| `numpy` | >=1.24.0 | Tính toán số học |
+| `scikit-learn` | >=1.3.0 | Tiền xử lý, Classification và Clustering |
+| `mlxtend` | >=0.23.0 | FP-Growth và Association Rules |
+| `kagglehub` | >=0.2.0 | Tải bộ dữ liệu từ Kaggle |
+| `pyyaml` | >=6.0 | Đọc cấu hình YAML |
+| `matplotlib` | >=3.7.0 | Vẽ biểu đồ trực quan |
+| `seaborn` | >=0.12.0 | Trực quan hóa thống kê |
+| `pytest` | >=7.4.0 | Kiểm thử tự động |
