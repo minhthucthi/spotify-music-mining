@@ -28,8 +28,8 @@ Dự án khai phá dữ liệu âm nhạc Spotify sử dụng các thuật toán
    - Phân tích thống kê mô tả và phân phối từng thuộc tính âm học.
    - Phân tích ma trận tương quan đa biến, thể loại nhạc và mức độ phổ biến.
 4. **Feature Engineering**:
-   - Tạo biến mục tiêu `is_hit` (`popularity >= 60`).
-   - Mã hóa nhóm thể loại phổ biến (`top_n_genres`) và thiết lập pipeline tiền xử lý tách biệt tập train/test để tránh rò rỉ dữ liệu.
+   - Tạo biến mục tiêu `is_hit` (`popularity >= 60`) cùng các đặc trưng miền bài hát (`artist_count`, `is_collab`, `energy_danceability`, `mood_intensity`, `is_instrumental`).
+   - Giữ toàn bộ 113 thể loại (`track_genre`) kết hợp `key` và `time_signature` qua `OneHotEncoder(handle_unknown="ignore")`, tách tập Train/Test theo `stratify` và thiết lập `ColumnTransformer` chỉ `fit` trên tập Train để tránh rò rỉ dữ liệu.
 5. **Classification**:
    - Huấn luyện và so sánh các mô hình phân loại (Decision Tree, Random Forest, Gradient Boosting) với Stratified K-Fold Cross-Validation.
    - Đánh giá bằng Precision, Recall, F1-Score, ROC-AUC, Confusion Matrix và Feature Importance.
@@ -83,6 +83,9 @@ spotify-music-mining/
 │   ├── eda/
 │   │   ├── __init__.py
 │   │   └── analyze.py
+│   ├── features/
+│   │   ├── __init__.py
+│   │   └── build_features.py
 │   └── utils/
 │       ├── __init__.py
 │       └── logger.py
@@ -91,7 +94,8 @@ spotify-music-mining/
 │   ├── test_setup.py
 │   ├── test_data_ingestion.py
 │   ├── test_data_cleaning.py
-│   └── test_eda.py
+│   ├── test_eda.py
+│   └── test_features.py
 ├── .env.example
 ├── .gitignore
 ├── pyproject.toml

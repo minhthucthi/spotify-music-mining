@@ -9,8 +9,10 @@ data:
   interim_dir: "data/interim"
   cleaned_filename: "spotify_cleaned.csv"
   processed_dir: "data/processed"
+  featured_filename: "spotify_featured.csv"
   validation_report_filename: "raw_data_validation_report.json"
   cleaning_report_filename: "cleaning_report.json"
+  feature_report_filename: "feature_engineering_report.json"
 
 validation:
   required_metadata_columns:
@@ -66,7 +68,39 @@ features:
     - instrumentalness
     - speechiness
     - liveness
-  top_n_genres: 20
+  instrumental_threshold: 0.5
+  numeric_model_features:
+    - danceability
+    - energy
+    - loudness
+    - speechiness
+    - acousticness
+    - instrumentalness
+    - liveness
+    - valence
+    - tempo
+    - duration_min
+    - artist_count
+    - energy_danceability
+    - mood_intensity
+  binary_model_features:
+    - mode
+    - explicit
+    - is_collab
+    - is_instrumental
+  categorical_model_features:
+    - key
+    - time_signature
+    - track_genre
+  leakage_and_id_columns:
+    - track_id
+    - artists
+    - album_name
+    - track_name
+    - popularity
+    - duration_ms
+    - is_hit
+    - split
 
 classification:
   target_col: "is_hit"
