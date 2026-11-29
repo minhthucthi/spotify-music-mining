@@ -31,14 +31,16 @@ Dự án khai phá dữ liệu âm nhạc Spotify sử dụng các thuật toán
    - Tạo biến mục tiêu `is_hit` (`popularity >= 60`) cùng các đặc trưng miền bài hát (`artist_count`, `is_collab`, `energy_danceability`, `mood_intensity`, `is_instrumental`).
    - Giữ toàn bộ 113 thể loại (`track_genre`) kết hợp `key` và `time_signature` qua `OneHotEncoder(handle_unknown="ignore")`, tách tập Train/Test theo `stratify` và thiết lập `ColumnTransformer` chỉ `fit` trên tập Train để tránh rò rỉ dữ liệu.
 5. **Classification**:
-   - Huấn luyện và so sánh các mô hình phân loại (Decision Tree, Random Forest, Gradient Boosting) với Stratified K-Fold Cross-Validation.
-   - Đánh giá bằng Precision, Recall, F1-Score, ROC-AUC, Confusion Matrix và Feature Importance.
+   - Huấn luyện và so sánh các mô hình phân loại (Logistic Regression, Decision Tree, Random Forest, HistGradientBoosting) với Stratified 5-Fold Cross-Validation và tinh chỉnh ngưỡng trên Out-of-Fold.
+   - Đánh giá bằng PR-AUC, ROC-AUC, Precision, Recall, F1-Score, Confusion Matrix và Permutation Feature Importance.
 6. **Clustering**:
    - Phân nhóm bài hát bằng K-Means (tối ưu số cụm K bằng Elbow Method, Silhouette Score, Calinski-Harabasz) và đối chứng với DBSCAN/Hierarchical.
    - Trực quan hóa cụm bằng PCA 2D và Radar Chart.
 7. **Association Rules**:
    - Rời rạc hóa các đặc trưng âm học theo phân vị (Low/Medium/High).
    - Tìm tập phổ biến và sinh luật kết hợp bằng FP-Growth dựa trên Support, Confidence và Lift.
+8. **Interactive Dashboard (Streamlit)**:
+   - Trực quan hóa kết quả EDA, Classification, Clustering, Association Rules và tích hợp công cụ dự đoán Hit tương tác trên giao diện web Streamlit (`app/streamlit_app.py`).
 
 ## Audio Features (11 đặc điểm)
 
@@ -86,6 +88,10 @@ spotify-music-mining/
 │   ├── features/
 │   │   ├── __init__.py
 │   │   └── build_features.py
+│   ├── models/
+│   │   ├── __init__.py
+│   │   ├── evaluate_classification.py
+│   │   └── train_classification.py
 │   └── utils/
 │       ├── __init__.py
 │       └── logger.py
@@ -95,7 +101,8 @@ spotify-music-mining/
 │   ├── test_data_ingestion.py
 │   ├── test_data_cleaning.py
 │   ├── test_eda.py
-│   └── test_features.py
+│   ├── test_features.py
+│   └── test_classification.py
 ├── .env.example
 ├── .gitignore
 ├── pyproject.toml
@@ -130,6 +137,11 @@ python -m src.data.ingest --input-csv path/to/spotify_tracks.csv
 python -m pytest -v
 ```
 
+### 5. Khởi chạy Streamlit Dashboard (sau khi hoàn tất pipeline)
+```bash
+streamlit run app/streamlit_app.py
+```
+
 ## Thư viện chính
 
 | Thư viện | Phiên bản tối thiểu | Mục đích |
@@ -140,6 +152,8 @@ python -m pytest -v
 | `mlxtend` | >=0.23.0 | FP-Growth và Association Rules |
 | `kagglehub` | >=0.2.0 | Tải bộ dữ liệu từ Kaggle |
 | `pyyaml` | >=6.0 | Đọc cấu hình YAML |
-| `matplotlib` | >=3.7.0 | Vẽ biểu đồ trực quan |
+| `matplotlib` | >=3.7.0 | Vẽ biểu đồ tĩnh |
 | `seaborn` | >=0.12.0 | Trực quan hóa thống kê |
+| `plotly` | >=5.18.0 | Biểu đồ tương tác trên dashboard |
+| `streamlit` | >=1.57.0 | Xây dựng ứng dụng web dashboard |
 | `pytest` | >=7.4.0 | Kiểm thử tự động |

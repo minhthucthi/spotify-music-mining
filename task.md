@@ -2,7 +2,7 @@
 
 Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự chuẩn của một dự án khai phá dữ liệu hoàn chỉnh (CRISP-DM), từ khởi tạo hạ tầng đến điều phối pipeline đầu cuối.
 
-**Tiến độ hiện tại:** Hoàn thành 5/9 task (Task 1 đến Task 5). Các task từ 6 đến 9 đang ở trạng thái chờ triển khai.
+**Tiến độ hiện tại:** Hoàn thành 6/10 task (Task 1 đến Task 6). Các task từ 7 đến 10 đang ở trạng thái chờ triển khai.
 
 ---
 
@@ -120,16 +120,16 @@ Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự 
 
 ## Task 6: Huấn luyện và đánh giá mô hình Phân loại (Classification)
 
-- **Trạng thái:** Chưa thực hiện
+- **Trạng thái:** Đã hoàn thành
 - **Mục tiêu:** Huấn luyện, kiểm chứng chéo và so sánh nhiều thuật toán phân loại bài hát Hit/Not Hit nhằm chọn ra mô hình có hiệu năng tổng quát tốt nhất.
 - **Công việc chi tiết:**
-  - [ ] Xây dựng `sklearn.pipeline.Pipeline` gắn liền bước tiền xử lý từ Task 5 với từng mô hình để đảm bảo an toàn trong Cross-Validation.
-  - [ ] Huấn luyện và so sánh ít nhất 4 mô hình: Logistic Regression (baseline), Decision Tree, Random Forest và Gradient Boosting (xử lý mất cân bằng lớp bằng `class_weight="balanced"` hoặc trọng số mẫu).
-  - [ ] Đánh giá trên tập Train bằng Stratified 5-Fold Cross-Validation (`roc_auc`, `f1`, `precision`, `recall`).
-  - [ ] Đánh giá mô hình tốt nhất và các mô hình đối chứng trên tập Test độc lập: Classification Report, ROC-AUC, PR-AUC, Confusion Matrix và biểu đồ đường cong ROC/PR.
-  - [ ] Trích xuất và vẽ biểu đồ Feature Importance (bao gồm cả nhóm đặc trưng thể loại và audio features).
-  - [ ] Lưu mô hình tốt nhất (`outputs/models/hit_classifier.joblib`), bảng so sánh metrics (`outputs/reports/classification_metrics.json`) và tệp dự đoán trung thực có cột `split` (`train`/`test`) tại `data/processed/spotify_classification_predictions.csv`.
-  - [ ] Viết unit test kiểm tra luồng train, lưu/tải model `.joblib` và cấu trúc file metrics.
+  - [x] Xây dựng `sklearn.pipeline.Pipeline` gắn liền bước tiền xử lý từ Task 5 với từng mô hình để đảm bảo an toàn trong Cross-Validation.
+  - [x] Huấn luyện và so sánh 4 mô hình: Logistic Regression (baseline), Decision Tree, Random Forest và HistGradientBoostingClassifier (cân bằng lớp bằng `class_weight="balanced"`).
+  - [x] Đánh giá trên tập Train bằng Stratified 5-Fold Cross-Validation (`pr_auc`, `roc_auc`, `f1`, `precision`, `recall`, `accuracy`), chọn mô hình tốt nhất theo `PR-AUC` và tinh chỉnh ngưỡng trên xác suất Out-of-Fold.
+  - [x] Đánh giá mô hình tốt nhất và các mô hình đối chứng trên tập Test độc lập: Classification Report, ROC-AUC, PR-AUC, Confusion Matrix (tại ngưỡng `0.50` và ngưỡng tối ưu OOF) và đường cong ROC/PR.
+  - [x] Tính Permutation Feature Importance (độ giảm PR-AUC trên 20 cột gốc) kết hợp trích xuất Top đặc trưng one-hot nếu mô hình hỗ trợ.
+  - [x] Lưu mô hình tốt nhất (`outputs/models/hit_classifier.joblib`), bảng so sánh metrics (`outputs/reports/classification_metrics.json`) và tệp dự đoán trung thực (OOF cho Train, Hold-out cho Test) tại `data/processed/spotify_classification_predictions.csv`.
+  - [x] Viết unit test kiểm tra luồng train, lưu/tải model `.joblib`, nguồn dự đoán và cấu trúc file metrics (`tests/test_classification.py`).
 - **Tệp liên quan:**
   - `src/models/__init__.py`, `src/models/train_classification.py`, `src/models/evaluate_classification.py`
   - `tests/test_classification.py`
@@ -137,7 +137,8 @@ Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự 
   - `outputs/reports/classification_metrics.json` (output)
   - `data/processed/spotify_classification_predictions.csv` (output)
 - **Tiêu chí hoàn thành:** Có bảng so sánh khách quan giữa các mô hình qua CV và Test set, biểu đồ đánh giá được lưu vào `outputs/figures/`, dự đoán tập Test tách biệt rõ khỏi tập Train.
-- **Thông điệp commit đề xuất:** `feat(classification): implement multi-model training and evaluation`
+- **Commit đã thực hiện:**
+  - `c181ee0 feat(classification): implement multi-model training and evaluation`
 
 ---
 
@@ -192,7 +193,7 @@ Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự 
 - **Mục tiêu:** Kết nối toàn bộ các bước từ nạp dữ liệu đến mô hình hóa thành một lệnh chạy thống nhất, xuất dữ liệu tổng hợp cho dashboard và hoàn thiện báo cáo kết quả.
 - **Công việc chi tiết:**
   - [ ] Xây dựng điểm chạy thống nhất `src/pipeline.py` hỗ trợ `python -m src.pipeline` và tùy chọn `--stage` (`ingest`, `clean`, `eda`, `classify`, `cluster`, `rules`, `all`).
-  - [ ] Tổng hợp bảng dữ liệu sạch phục vụ trực quan hóa BI (`data/processed/spotify_bi_dashboard.csv`) kết hợp metadata bài hát, nhãn thực tế/dự đoán tập test, nhãn cụm và hồ sơ phân cụm.
+  - [ ] Tổng hợp bảng dữ liệu sạch phục vụ dashboard Streamlit (`data/processed/spotify_dashboard_data.csv`) kết hợp metadata bài hát, nhãn thực tế/dự đoán trung thực (OOF & Hold-out Test), nhãn cụm và hồ sơ phân cụm.
   - [ ] Tạo notebook tổng hợp kết quả và phân tích insights cuối cùng (`notebooks/02_final_report.ipynb`).
   - [ ] Viết kiểm thử tích hợp end-to-end (`tests/test_pipeline.py`) chạy toàn bộ pipeline trên tập dữ liệu mẫu tổng hợp.
   - [ ] Cập nhật hoàn chỉnh `README.md` với hướng dẫn chạy toàn bộ pipeline và tóm tắt kết quả đạt được.
@@ -203,3 +204,24 @@ Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự 
   - `README.md`
 - **Tiêu chí hoàn thành:** Chạy `python -m src.pipeline --stage all` thành công từ đầu đến cuối; toàn bộ unit test và integration test đều đạt.
 - **Thông điệp commit đề xuất:** `feat(pipeline): add end-to-end pipeline runner and final report`
+
+---
+
+## Task 10: Xây dựng ứng dụng Dashboard tương tác bằng Streamlit
+
+- **Trạng thái:** Chưa thực hiện
+- **Mục tiêu:** Xây dựng ứng dụng web dashboard đa trang bằng Streamlit để trực quan hóa toàn bộ kết quả khai phá dữ liệu (EDA, Classification, Clustering, Association Rules) và tích hợp công cụ dự đoán bài hát Hit tương tác theo thời gian thực từ mô hình đã huấn luyện.
+- **Công việc chi tiết:**
+  - [ ] Thiết kế bố cục đa trang tại `app/streamlit_app.py` (kèm cấu hình giao diện `.streamlit/config.toml` và cache dữ liệu/mô hình bằng `@st.cache_data`, `@st.cache_resource`).
+  - [ ] Trang Tổng quan & EDA: hiển thị KPI tổng quan kho nhạc, biểu đồ phân bố `popularity`, nhóm `popularity == 0`, tương quan và bộ lọc động theo thể loại (`track_genre`) và `explicit`.
+  - [ ] Trang Đánh giá Classification: bảng so sánh 4 mô hình qua 5-Fold CV & Hold-out Test, đường cong ROC/PR, Confusion Matrix động theo ngưỡng xác suất và biểu đồ Permutation Feature Importance.
+  - [ ] Trang Dự đoán bài hát Hit tương tác (Hit Predictor): biểu mẫu nhập/chỉnh đặc trưng âm học (`danceability`, `energy`, `loudness`, `instrumentalness`, `duration_min`, `track_genre`, `artist_count`, ...) nạp trực tiếp `outputs/models/hit_classifier.joblib` để trả về xác suất Hit và nhãn dự đoán tức thì.
+  - [ ] Trang Clustering & Association Rules: khám phá hồ sơ từng cụm nhạc (PCA 2D, Radar chart, tỷ lệ Hit theo cụm) và bộ lọc luật kết hợp FP-Growth theo `min_support`, `min_confidence`, `min_lift` và vế phải `is_hit=Hit`.
+  - [ ] Viết kiểm thử logic nạp dữ liệu và suy luận cho dashboard (`tests/test_dashboard.py`) và bổ sung hướng dẫn chạy `streamlit run app/streamlit_app.py` vào `README.md`.
+- **Tệp liên quan:**
+  - `app/streamlit_app.py`
+  - `.streamlit/config.toml`
+  - `tests/test_dashboard.py`
+  - `requirements.txt`, `README.md`
+- **Tiêu chí hoàn thành:** Ứng dụng khởi chạy ổn định bằng `streamlit run app/streamlit_app.py`, hiển thị đầy đủ dữ liệu thật của cả 3 bài toán, dự đoán Hit tương tác hoạt động chính xác với `hit_classifier.joblib`, kiểm thử đạt 100%.
+- **Thông điệp commit đề xuất:** `feat(dashboard): build interactive Streamlit dashboard and hit predictor`
