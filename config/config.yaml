@@ -10,6 +10,7 @@ data:
   cleaned_filename: "spotify_cleaned.csv"
   processed_dir: "data/processed"
   featured_filename: "spotify_featured.csv"
+  classification_predictions_filename: "spotify_classification_predictions.csv"
   validation_report_filename: "raw_data_validation_report.json"
   cleaning_report_filename: "cleaning_report.json"
   feature_report_filename: "feature_engineering_report.json"
@@ -107,6 +108,29 @@ classification:
   hit_popularity_threshold: 60
   test_size: 0.2
   cv_folds: 5
+  selection_metric: "pr_auc"
+  model_filename: "hit_classifier.joblib"
+  metrics_report_filename: "classification_metrics.json"
+  threshold_grid_min: 0.05
+  threshold_grid_max: 0.95
+  threshold_grid_size: 181
+  permutation_importance_repeats: 5
+  models:
+    logistic_regression:
+      max_iter: 1000
+      C: 1.0
+    decision_tree:
+      max_depth: 12
+      min_samples_leaf: 20
+    random_forest:
+      n_estimators: 200
+      max_depth: 20
+      min_samples_leaf: 5
+    hist_gradient_boosting:
+      max_iter: 200
+      learning_rate: 0.05
+      max_leaf_nodes: 31
+      min_samples_leaf: 20
 
 eda:
   summary_filename: "eda_summary.json"
