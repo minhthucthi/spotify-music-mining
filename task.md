@@ -2,7 +2,7 @@
 
 Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự chuẩn của một dự án khai phá dữ liệu hoàn chỉnh (CRISP-DM), từ khởi tạo hạ tầng đến điều phối pipeline đầu cuối.
 
-**Tiến độ hiện tại:** Hoàn thành 4/9 task (Task 1 đến Task 4). Các task từ 5 đến 9 đang ở trạng thái chờ triển khai.
+**Tiến độ hiện tại:** Hoàn thành 5/9 task (Task 1 đến Task 5). Các task từ 6 đến 9 đang ở trạng thái chờ triển khai.
 
 ---
 
@@ -98,20 +98,23 @@ Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự 
 
 ## Task 5: Kỹ thuật đặc trưng và tách tập Train/Test
 
-- **Trạng thái:** Chưa thực hiện
-- **Mục tiêu:** Tạo biến mục tiêu, trích xuất đặc trưng hữu ích (bao gồm thể loại), tách tập dữ liệu hợp lý và xây dựng bộ tiền xử lý không rò rỉ dữ liệu (`No Data Leakage`).
+- **Trạng thái:** Đã hoàn thành
+- **Mục tiêu:** Tạo biến mục tiêu, trích xuất đặc trưng miền bài hát không rò rỉ, tách tập dữ liệu hợp lý và xây dựng bộ tiền xử lý không rò rỉ dữ liệu (`No Data Leakage`).
 - **Công việc chi tiết:**
-  - [ ] Tạo biến mục tiêu nhị phân `is_hit` từ `popularity >= 60` (ngưỡng lấy từ `classification.hit_popularity_threshold`).
-  - [ ] Rút gọn cột `track_genre`: giữ Top-N thể loại phổ biến nhất theo `features.top_n_genres` (`20`) và gộp phần còn lại thành nhóm `other` (tính danh sách Top-N chỉ trên tập train để tránh rò rỉ).
-  - [ ] Loại bỏ các cột gây rò rỉ đáp án (`popularity`, `track_id`, `track_name`, `artists`, v.v.) khỏi ma trận đặc trưng `X`.
-  - [ ] Thực hiện tách tập Train/Test theo tỷ lệ `80/20` với `stratify=y` và `random_state=42` trước khi thực hiện bất kỳ bước fit scaler hoặc encoder nào.
-  - [ ] Xây dựng `sklearn.compose.ColumnTransformer` kết hợp `StandardScaler` cho đặc trưng số và `OneHotEncoder(handle_unknown="ignore")` cho cột thể loại đã rút gọn và `explicit`.
-  - [ ] Lưu thông số tách tập hoặc bộ dữ liệu đã gắn nhãn tập (`train`/`test`) phục vụ tái lập và viết unit test kiểm tra không rò rỉ dữ liệu.
+  - [x] Tạo biến mục tiêu nhị phân `is_hit` từ `popularity >= 60` (ngưỡng lấy từ `classification.hit_popularity_threshold`).
+  - [x] Tạo thêm các đặc trưng miền bài hát không rò rỉ: `artist_count`, `is_collab`, `energy_danceability`, `mood_intensity`, `is_instrumental`.
+  - [x] Loại bỏ các cột gây rò rỉ đáp án (`popularity`, `track_id`, `track_name`, `artists`, `album_name`, `duration_ms`, `is_hit`, `split`) khỏi ma trận đặc trưng `X`.
+  - [x] Thực hiện tách tập Train/Test theo tỷ lệ `80/20` với `stratify=is_hit` và `random_state=42`, đồng thời thống kê tỷ lệ trùng nghệ sĩ chính vào báo cáo.
+  - [x] Xây dựng `build_preprocessor()` chưa fit dùng `sklearn.compose.ColumnTransformer` (`StandardScaler` cho đặc trưng số, `passthrough` cho đặc trưng nhị phân, `OneHotEncoder(handle_unknown="ignore")` cho `key`, `time_signature` và toàn bộ 113 thể loại `track_genre`).
+  - [x] Lưu bảng dữ liệu chưa scale/chưa one-hot kèm cột `split` tại `data/processed/spotify_featured.csv`, xuất `outputs/reports/feature_engineering_report.json` và viết unit test kiểm tra không rò rỉ dữ liệu.
 - **Tệp liên quan:**
   - `src/features/__init__.py`, `src/features/build_features.py`
   - `tests/test_features.py`
-- **Tiêu chí hoàn thành:** `ColumnTransformer` chỉ được `fit` trên tập Train, số chiều đầu ra ổn định với `top_n_genres + 1` cột thể loại, tỷ lệ Hit giữa Train và Test cân bằng, unit test đạt 100%.
-- **Thông điệp commit đề xuất:** `feat(features): add feature engineering and preprocessing pipeline`
+  - `data/processed/spotify_featured.csv` (output)
+  - `outputs/reports/feature_engineering_report.json` (output)
+- **Tiêu chí hoàn thành:** `ColumnTransformer` chỉ được `fit` trên tập Train, toàn bộ đặc trưng và thể loại được mã hóa sạch (0 NaN sau transform), tỷ lệ Hit giữa Train và Test cân bằng, unit test đạt 100%.
+- **Commit đã thực hiện:**
+  - `0044deb feat(features): add feature engineering and preprocessing pipeline`
 
 ---
 
