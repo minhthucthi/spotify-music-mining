@@ -11,6 +11,7 @@ data:
   processed_dir: "data/processed"
   featured_filename: "spotify_featured.csv"
   classification_predictions_filename: "spotify_classification_predictions.csv"
+  clustered_filename: "spotify_with_clusters.csv"
   validation_report_filename: "raw_data_validation_report.json"
   cleaning_report_filename: "cleaning_report.json"
   feature_report_filename: "feature_engineering_report.json"
@@ -140,8 +141,26 @@ eda:
   figure_dpi: 150
 
 clustering:
+  features:
+    - danceability
+    - energy
+    - loudness
+    - speechiness
+    - acousticness
+    - instrumentalness
+    - liveness
+    - valence
+    - tempo
   k_min: 2
   k_max: 10
+  k_select_min: 4
+  k_select_max: 6
+  n_init: 10
+  silhouette_sample_size: 10000
+  comparison_sample_size: 10000
+  model_filename: "cluster_model.joblib"
+  profiles_filename: "cluster_profiles.csv"
+  metrics_report_filename: "clustering_metrics.json"
 
 association_rules:
   min_support: 0.05

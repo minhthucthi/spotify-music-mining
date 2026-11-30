@@ -34,8 +34,8 @@ Dự án khai phá dữ liệu âm nhạc Spotify sử dụng các thuật toán
    - Huấn luyện và so sánh các mô hình phân loại (Logistic Regression, Decision Tree, Random Forest, HistGradientBoosting) với Stratified 5-Fold Cross-Validation và tinh chỉnh ngưỡng trên Out-of-Fold.
    - Đánh giá bằng PR-AUC, ROC-AUC, Precision, Recall, F1-Score, Confusion Matrix và Permutation Feature Importance.
 6. **Clustering**:
-   - Phân nhóm bài hát bằng K-Means (tối ưu số cụm K bằng Elbow Method, Silhouette Score, Calinski-Harabasz) và đối chứng với DBSCAN/Hierarchical.
-   - Trực quan hóa cụm bằng PCA 2D và Radar Chart.
+   - Phân nhóm bài hát dựa trên 9 đặc trưng âm học liên tục bằng K-Means (đánh giá `K = 2..10` qua Elbow, Silhouette, Calinski-Harabasz, Davies-Bouldin; chọn K tối ưu trong dải giàu ngữ nghĩa `4..6`) và đối chứng với Agglomerative (Ward) & Gaussian Mixture Model (GMM).
+   - Tự động đặt nhãn mô tả cụm, lập hồ sơ cụm và trực quan hóa bằng PCA 2D và Radar Chart.
 7. **Association Rules**:
    - Rời rạc hóa các đặc trưng âm học theo phân vị (Low/Medium/High).
    - Tìm tập phổ biến và sinh luật kết hợp bằng FP-Growth dựa trên Support, Confidence và Lift.
@@ -90,6 +90,7 @@ spotify-music-mining/
 │   │   └── build_features.py
 │   ├── models/
 │   │   ├── __init__.py
+│   │   ├── clustering.py
 │   │   ├── evaluate_classification.py
 │   │   └── train_classification.py
 │   └── utils/
@@ -102,7 +103,8 @@ spotify-music-mining/
 │   ├── test_data_cleaning.py
 │   ├── test_eda.py
 │   ├── test_features.py
-│   └── test_classification.py
+│   ├── test_classification.py
+│   └── test_clustering.py
 ├── .env.example
 ├── .gitignore
 ├── pyproject.toml

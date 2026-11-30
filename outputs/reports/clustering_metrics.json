@@ -1,0 +1,237 @@
+{
+  "dataset": {
+    "row_count": 89725,
+    "clustering_features": [
+      "danceability",
+      "energy",
+      "loudness",
+      "speechiness",
+      "acousticness",
+      "instrumentalness",
+      "liveness",
+      "valence",
+      "tempo"
+    ],
+    "feature_count": 9
+  },
+  "k_selection": {
+    "k_min": 2,
+    "k_max": 10,
+    "k_select_min": 4,
+    "k_select_max": 6,
+    "global_best_k_by_silhouette": 2,
+    "global_best_silhouette": 0.2593,
+    "selected_k": 6,
+    "selected_k_metrics": {
+      "k": 6,
+      "inertia": 417247.82,
+      "silhouette": 0.1851,
+      "calinski_harabasz": 16783.95,
+      "davies_bouldin": 1.475
+    },
+    "k_evaluations": [
+      {
+        "k": 2,
+        "inertia": 628452.77,
+        "silhouette": 0.2593,
+        "calinski_harabasz": 25565.84,
+        "davies_bouldin": 1.5789
+      },
+      {
+        "k": 3,
+        "inertia": 558429.96,
+        "silhouette": 0.1658,
+        "calinski_harabasz": 20010.94,
+        "davies_bouldin": 1.9137
+      },
+      {
+        "k": 4,
+        "inertia": 502678.53,
+        "silhouette": 0.1739,
+        "calinski_harabasz": 18136.95,
+        "davies_bouldin": 1.7029
+      },
+      {
+        "k": 5,
+        "inertia": 458229.74,
+        "silhouette": 0.1717,
+        "calinski_harabasz": 17097.74,
+        "davies_bouldin": 1.5503
+      },
+      {
+        "k": 6,
+        "inertia": 417247.82,
+        "silhouette": 0.1851,
+        "calinski_harabasz": 16783.95,
+        "davies_bouldin": 1.475
+      },
+      {
+        "k": 7,
+        "inertia": 380380.77,
+        "silhouette": 0.192,
+        "calinski_harabasz": 16791.3,
+        "davies_bouldin": 1.4083
+      },
+      {
+        "k": 8,
+        "inertia": 359631.9,
+        "silhouette": 0.1731,
+        "calinski_harabasz": 15962.22,
+        "davies_bouldin": 1.4107
+      },
+      {
+        "k": 9,
+        "inertia": 344153.96,
+        "silhouette": 0.1639,
+        "calinski_harabasz": 15099.33,
+        "davies_bouldin": 1.5066
+      },
+      {
+        "k": 10,
+        "inertia": 326567.33,
+        "silhouette": 0.1679,
+        "calinski_harabasz": 14681.05,
+        "davies_bouldin": 1.4519
+      }
+    ]
+  },
+  "algorithm_comparison": {
+    "n_clusters": 6,
+    "sample_size": 10000,
+    "algorithms": {
+      "kmeans": {
+        "silhouette": 0.1849,
+        "calinski_harabasz": 1847.8,
+        "davies_bouldin": 1.4866,
+        "ari_vs_kmeans": 1.0
+      },
+      "agglomerative_ward": {
+        "silhouette": 0.132,
+        "calinski_harabasz": 1482.52,
+        "davies_bouldin": 1.6529,
+        "ari_vs_kmeans": 0.4846
+      },
+      "gaussian_mixture": {
+        "silhouette": 0.0292,
+        "calinski_harabasz": 577.88,
+        "davies_bouldin": 3.1009,
+        "ari_vs_kmeans": 0.1411
+      }
+    }
+  },
+  "cluster_profiles": [
+    {
+      "cluster": 0,
+      "cluster_label": "Spoken & Speech-Heavy",
+      "track_count": 1055,
+      "track_share_pct": 1.18,
+      "mean_popularity": 24.59,
+      "hit_rate_pct": 1.52,
+      "top_genres": "comedy, show-tunes, kids, children, french",
+      "danceability": 0.5727,
+      "energy": 0.6731,
+      "loudness": -10.9263,
+      "speechiness": 0.8425,
+      "acousticness": 0.7429,
+      "instrumentalness": 0.0081,
+      "liveness": 0.6636,
+      "valence": 0.4427,
+      "tempo": 101.1446
+    },
+    {
+      "cluster": 1,
+      "cluster_label": "Upbeat & Danceable",
+      "track_count": 30770,
+      "track_share_pct": 34.29,
+      "mean_popularity": 33.82,
+      "hit_rate_pct": 14.17,
+      "top_genres": "dancehall, salsa, kids, chicago-house, forro",
+      "danceability": 0.6976,
+      "energy": 0.7277,
+      "loudness": -6.4934,
+      "speechiness": 0.0941,
+      "acousticness": 0.204,
+      "instrumentalness": 0.0644,
+      "liveness": 0.1634,
+      "valence": 0.6947,
+      "tempo": 120.2502
+    },
+    {
+      "cluster": 2,
+      "cluster_label": "Acoustic & Low-Energy",
+      "track_count": 18875,
+      "track_share_pct": 21.04,
+      "mean_popularity": 33.82,
+      "hit_rate_pct": 11.18,
+      "top_genres": "honky-tonk, tango, cantopop, romance, acoustic",
+      "danceability": 0.5373,
+      "energy": 0.3826,
+      "loudness": -10.5713,
+      "speechiness": 0.0557,
+      "acousticness": 0.6681,
+      "instrumentalness": 0.0344,
+      "liveness": 0.1609,
+      "valence": 0.4067,
+      "tempo": 114.1211
+    },
+    {
+      "cluster": 3,
+      "cluster_label": "Electronic & High-Energy",
+      "track_count": 24227,
+      "track_share_pct": 27.0,
+      "mean_popularity": 33.45,
+      "hit_rate_pct": 9.97,
+      "top_genres": "black-metal, grindcore, death-metal, drum-and-bass, happy",
+      "danceability": 0.482,
+      "energy": 0.8184,
+      "loudness": -5.8734,
+      "speechiness": 0.0822,
+      "acousticness": 0.061,
+      "instrumentalness": 0.243,
+      "liveness": 0.189,
+      "valence": 0.318,
+      "tempo": 136.805
+    },
+    {
+      "cluster": 4,
+      "cluster_label": "Acoustic Instrumental",
+      "track_count": 8238,
+      "track_share_pct": 9.18,
+      "mean_popularity": 28.7,
+      "hit_rate_pct": 6.15,
+      "top_genres": "new-age, sleep, ambient, classical, study",
+      "danceability": 0.3814,
+      "energy": 0.2179,
+      "loudness": -16.2452,
+      "speechiness": 0.0535,
+      "acousticness": 0.7868,
+      "instrumentalness": 0.777,
+      "liveness": 0.159,
+      "valence": 0.1981,
+      "tempo": 105.2981
+    },
+    {
+      "cluster": 5,
+      "cluster_label": "Live Performance",
+      "track_count": 6560,
+      "track_share_pct": 7.31,
+      "mean_popularity": 34.78,
+      "hit_rate_pct": 6.14,
+      "top_genres": "pagode, sertanejo, samba, mpb, forro",
+      "danceability": 0.5198,
+      "energy": 0.7593,
+      "loudness": -7.0273,
+      "speechiness": 0.0881,
+      "acousticness": 0.278,
+      "instrumentalness": 0.0953,
+      "liveness": 0.734,
+      "valence": 0.499,
+      "tempo": 124.0084
+    }
+  ],
+  "generated_figures": [
+    "clustering_k_selection.png",
+    "clustering_pca_2d.png",
+    "clustering_radar_charts.png"
+  ]
+}
