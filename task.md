@@ -2,7 +2,7 @@
 
 Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự chuẩn của một dự án khai phá dữ liệu hoàn chỉnh (CRISP-DM), từ khởi tạo hạ tầng đến điều phối pipeline đầu cuối.
 
-**Tiến độ hiện tại:** Hoàn thành 7/10 task (Task 1 đến Task 7). Các task từ 8 đến 10 đang ở trạng thái chờ triển khai.
+**Tiến độ hiện tại:** Hoàn thành 8/10 task (Task 1 đến Task 8). Các task 9 và 10 đang ở trạng thái chờ triển khai.
 
 ---
 
@@ -168,24 +168,24 @@ Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự 
 
 ## Task 8: Khai phá luật kết hợp (Association Rules)
 
-- **Trạng thái:** Chưa thực hiện
+- **Trạng thái:** Đã hoàn thành
 - **Mục tiêu:** Phát hiện các quy luật đồng xuất hiện có ý nghĩa giữa các đặc trưng âm học, cụm nhạc và trạng thái Hit bằng thuật toán FP-Growth.
 - **Công việc chi tiết:**
-  - [ ] Rời rạc hóa các audio features liên tục theo phân vị (Low, Medium, High dựa trên `qcut` hoặc ngưỡng miền giá trị hợp lý) thay vì chỉ giữ một nửa nhị phân.
-  - [ ] Bổ sung các hạng mục ngữ cảnh (`is_hit=Hit` / `is_hit=NotHit`, nhãn `cluster_k`) vào giỏ giao dịch (transaction encoding).
-  - [ ] Chạy thuật toán FP-Growth (`mlxtend.frequent_patterns.fpgrowth`) với tham số `min_support`, `max_len` từ `config/config.yaml`.
-  - [ ] Sinh luật kết hợp (`association_rules`) và lọc theo `min_confidence` và `min_lift` để loại bỏ các luật tầm thường.
-  - [ ] Tách hai nhóm kết quả: luật tổng quát về đặc trưng âm học và luật có vế phải là `is_hit=Hit` để phục vụ diễn giải.
-  - [ ] Xuất `outputs/reports/frequent_itemsets.csv`, `outputs/reports/association_rules.csv` và vẽ biểu đồ phân tán Support - Confidence - Lift vào `outputs/figures/`.
-  - [ ] Viết unit test kiểm tra biến đổi transaction, sinh tập phổ biến và lọc luật theo Lift.
+  - [x] Rời rạc hóa kết hợp (Hybrid): 3 phân vị Low/Medium/High cho 6 biến liên tục (`danceability`, `energy`, `loudness`, `acousticness`, `valence`, `tempo`) và ngưỡng nghiệp vụ Spotify cho 3 biến lệch mạnh (`instrumentalness`, `speechiness`, `liveness`).
+  - [x] Bổ sung các hạng mục ngữ cảnh (`cluster`, `explicit`, `is_collab`, `is_hit=Hit`) vào ma trận giao dịch boolean (`encode_transactions`).
+  - [x] Chạy thuật toán FP-Growth (`mlxtend.frequent_patterns.fpgrowth`) cho hai nhánh: luật tổng quát (`min_support=0.05`, `min_confidence=0.40`, `min_lift=1.2`, `max_len=4`) và luật hướng tới Hit (`min_support=0.015`, `min_confidence=0.15`, `min_lift=1.3`, `max_len=4`).
+  - [x] Lọc vế phải đơn gọn (1 mục ở vế phải) và sắp xếp theo Lift/Confidence/Support để loại bỏ luật trùng lặp khó diễn giải.
+  - [x] Tách rõ hai nhóm kết quả: luật tổng quát (`association_rules.csv`) và luật dẫn tới `is_hit=Hit` (`hit_association_rules.csv`), đồng thời tổng hợp `association_rules_summary.json`.
+  - [x] Xuất `frequent_itemsets.csv`, `association_rules.csv`, `hit_association_rules.csv`, `association_rules_summary.json` và 2 biểu đồ PNG (`association_rules_scatter.png`, `association_hit_rules.png`) vào `outputs/figures/`.
+  - [x] Viết unit test kiểm tra rời rạc hóa hybrid, mã hóa transaction, lọc luật đơn vế phải theo Lift và chạy end-to-end (`tests/test_association_rules.py`).
 - **Tệp liên quan:**
   - `src/models/association_rules.py`
   - `tests/test_association_rules.py`
-  - `outputs/reports/frequent_itemsets.csv` (output)
-  - `outputs/reports/association_rules.csv` (output)
+  - `outputs/reports/frequent_itemsets.csv`, `outputs/reports/association_rules.csv`, `outputs/reports/hit_association_rules.csv`, `outputs/reports/association_rules_summary.json` (output)
   - `outputs/figures/` (output)
 - **Tiêu chí hoàn thành:** Sinh được tập luật có kiểm soát về số lượng và chất lượng (`Lift >= 1.2`), loại bỏ luật trùng lặp vô nghĩa, unit test đạt 100%.
-- **Thông điệp commit đề xuất:** `feat(rules): implement FP-Growth association rules mining`
+- **Commit đã thực hiện:**
+  - `0a9ec37 feat(rules): implement FP-Growth association rules mining`
 
 ---
 
