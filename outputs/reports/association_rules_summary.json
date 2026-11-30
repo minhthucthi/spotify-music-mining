@@ -1,0 +1,758 @@
+{
+  "dataset": {
+    "transaction_count": 89725,
+    "general_item_count": 37,
+    "hit_branch_item_count": 38,
+    "baseline_hit_rate_pct": 10.93
+  },
+  "discretization": {
+    "quantile_bins": {
+      "danceability": {
+        "edges": [
+          0.0,
+          0.497,
+          0.652,
+          0.985
+        ],
+        "labels": [
+          "Low",
+          "Medium",
+          "High"
+        ]
+      },
+      "energy": {
+        "edges": [
+          0.0,
+          0.537,
+          0.797,
+          1.0
+        ],
+        "labels": [
+          "Low",
+          "Medium",
+          "High"
+        ]
+      },
+      "loudness": {
+        "edges": [
+          -18.1405,
+          -9.021,
+          -5.759,
+          2.7115
+        ],
+        "labels": [
+          "Low",
+          "Medium",
+          "High"
+        ]
+      },
+      "acousticness": {
+        "edges": [
+          0.0,
+          0.0481,
+          0.463,
+          0.996
+        ],
+        "labels": [
+          "Low",
+          "Medium",
+          "High"
+        ]
+      },
+      "valence": {
+        "edges": [
+          0.0,
+          0.321,
+          0.603,
+          0.995
+        ],
+        "labels": [
+          "Low",
+          "Medium",
+          "High"
+        ]
+      },
+      "tempo": {
+        "edges": [
+          38.0445,
+          106.99,
+          133.002,
+          201.2965
+        ],
+        "labels": [
+          "Low",
+          "Medium",
+          "High"
+        ]
+      }
+    },
+    "domain_bins": {
+      "instrumentalness": {
+        "bins": [
+          -0.001,
+          0.05,
+          0.5,
+          1.001
+        ],
+        "labels": [
+          "Vocal",
+          "Mixed",
+          "Instrumental"
+        ]
+      },
+      "speechiness": {
+        "bins": [
+          -0.001,
+          0.06,
+          0.15,
+          1.001
+        ],
+        "labels": [
+          "Low",
+          "Medium",
+          "High"
+        ]
+      },
+      "liveness": {
+        "bins": [
+          -0.001,
+          0.2,
+          0.5,
+          1.001
+        ],
+        "labels": [
+          "Studio",
+          "Moderate",
+          "Live"
+        ]
+      }
+    }
+  },
+  "general_rules_summary": {
+    "min_support": 0.05,
+    "min_confidence": 0.4,
+    "min_lift": 1.2,
+    "max_len": 4,
+    "single_consequent_only": true,
+    "frequent_itemset_count": 4257,
+    "rule_count": 4939,
+    "max_lift": 11.8588,
+    "top_rules": [
+      {
+        "antecedents": "explicit=No AND instrumentalness=Vocal AND liveness=Live",
+        "consequents": "cluster=C5_Live Performance",
+        "support": 0.0521,
+        "confidence": 0.867,
+        "lift": 11.8588,
+        "leverage": 0.0477,
+        "conviction": 6.9704,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "explicit=No AND liveness=Live",
+        "consequents": "cluster=C5_Live Performance",
+        "support": 0.0639,
+        "confidence": 0.8266,
+        "lift": 11.306,
+        "leverage": 0.0583,
+        "conviction": 5.3456,
+        "rule_length": 3
+      },
+      {
+        "antecedents": "instrumentalness=Vocal AND liveness=Live",
+        "consequents": "cluster=C5_Live Performance",
+        "support": 0.0556,
+        "confidence": 0.8005,
+        "lift": 10.9491,
+        "leverage": 0.0505,
+        "conviction": 4.6464,
+        "rule_length": 3
+      },
+      {
+        "antecedents": "cluster=C5_Live Performance AND explicit=No",
+        "consequents": "liveness=Live",
+        "support": 0.0639,
+        "confidence": 0.9313,
+        "lift": 10.6543,
+        "leverage": 0.0579,
+        "conviction": 13.2854,
+        "rule_length": 3
+      },
+      {
+        "antecedents": "cluster=C5_Live Performance",
+        "consequents": "liveness=Live",
+        "support": 0.0679,
+        "confidence": 0.9291,
+        "lift": 10.6292,
+        "leverage": 0.0615,
+        "conviction": 12.8744,
+        "rule_length": 2
+      },
+      {
+        "antecedents": "liveness=Live",
+        "consequents": "cluster=C5_Live Performance",
+        "support": 0.0679,
+        "confidence": 0.7771,
+        "lift": 10.6292,
+        "leverage": 0.0615,
+        "conviction": 4.1588,
+        "rule_length": 2
+      },
+      {
+        "antecedents": "cluster=C5_Live Performance AND is_collab=No",
+        "consequents": "liveness=Live",
+        "support": 0.0515,
+        "confidence": 0.9258,
+        "lift": 10.5915,
+        "leverage": 0.0466,
+        "conviction": 12.3027,
+        "rule_length": 3
+      },
+      {
+        "antecedents": "danceability=Low AND energy=Low AND instrumentalness=Instrumental",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0503,
+        "confidence": 0.9685,
+        "lift": 10.5481,
+        "leverage": 0.0455,
+        "conviction": 28.7963,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "cluster=C5_Live Performance AND explicit=No AND instrumentalness=Vocal",
+        "consequents": "liveness=Live",
+        "support": 0.0521,
+        "confidence": 0.9214,
+        "lift": 10.5405,
+        "leverage": 0.0472,
+        "conviction": 11.6052,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "acousticness=High AND instrumentalness=Instrumental AND valence=Low",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0513,
+        "confidence": 0.9656,
+        "lift": 10.5169,
+        "leverage": 0.0464,
+        "conviction": 26.3983,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "cluster=C5_Live Performance AND instrumentalness=Vocal",
+        "consequents": "liveness=Live",
+        "support": 0.0556,
+        "confidence": 0.9189,
+        "lift": 10.5128,
+        "leverage": 0.0503,
+        "conviction": 11.258,
+        "rule_length": 3
+      },
+      {
+        "antecedents": "is_collab=No AND liveness=Live",
+        "consequents": "cluster=C5_Live Performance",
+        "support": 0.0515,
+        "confidence": 0.7649,
+        "lift": 10.4627,
+        "leverage": 0.0465,
+        "conviction": 3.9434,
+        "rule_length": 3
+      },
+      {
+        "antecedents": "acousticness=High AND energy=Low AND instrumentalness=Instrumental",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0641,
+        "confidence": 0.9434,
+        "lift": 10.2756,
+        "leverage": 0.0579,
+        "conviction": 16.0578,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "acousticness=High AND instrumentalness=Instrumental AND loudness=Low",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0658,
+        "confidence": 0.938,
+        "lift": 10.2165,
+        "leverage": 0.0593,
+        "conviction": 14.6521,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "energy=Low AND instrumentalness=Instrumental AND valence=Low",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0577,
+        "confidence": 0.9327,
+        "lift": 10.1591,
+        "leverage": 0.052,
+        "conviction": 13.5035,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "acousticness=High AND instrumentalness=Instrumental AND speechiness=Low",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.056,
+        "confidence": 0.9104,
+        "lift": 9.916,
+        "leverage": 0.0503,
+        "conviction": 10.139,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "acousticness=High AND instrumentalness=Instrumental AND liveness=Studio",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0585,
+        "confidence": 0.9096,
+        "lift": 9.9066,
+        "leverage": 0.0526,
+        "conviction": 10.0422,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "energy=Low AND instrumentalness=Instrumental AND loudness=Low",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0732,
+        "confidence": 0.899,
+        "lift": 9.7913,
+        "leverage": 0.0657,
+        "conviction": 8.9896,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "energy=Low AND instrumentalness=Instrumental AND speechiness=Low",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0613,
+        "confidence": 0.8926,
+        "lift": 9.7221,
+        "leverage": 0.055,
+        "conviction": 8.4577,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "acousticness=High AND explicit=No AND instrumentalness=Instrumental",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0669,
+        "confidence": 0.889,
+        "lift": 9.6827,
+        "leverage": 0.06,
+        "conviction": 8.1822,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "acousticness=High AND instrumentalness=Instrumental",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.067,
+        "confidence": 0.8886,
+        "lift": 9.6784,
+        "leverage": 0.0601,
+        "conviction": 8.1532,
+        "rule_length": 3
+      },
+      {
+        "antecedents": "danceability=Low AND instrumentalness=Instrumental AND loudness=Low",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.053,
+        "confidence": 0.881,
+        "lift": 9.5955,
+        "leverage": 0.0475,
+        "conviction": 7.6319,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "acousticness=High AND instrumentalness=Instrumental AND is_collab=No",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0504,
+        "confidence": 0.876,
+        "lift": 9.5415,
+        "leverage": 0.0451,
+        "conviction": 7.3265,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "energy=Low AND instrumentalness=Instrumental AND liveness=Studio",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0646,
+        "confidence": 0.8665,
+        "lift": 9.438,
+        "leverage": 0.0578,
+        "conviction": 6.8048,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "energy=Low AND explicit=No AND instrumentalness=Instrumental",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0742,
+        "confidence": 0.8583,
+        "lift": 9.3483,
+        "leverage": 0.0663,
+        "conviction": 6.4094,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "energy=Low AND instrumentalness=Instrumental",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0744,
+        "confidence": 0.8574,
+        "lift": 9.3381,
+        "leverage": 0.0665,
+        "conviction": 6.3671,
+        "rule_length": 3
+      },
+      {
+        "antecedents": "energy=Low AND instrumentalness=Instrumental AND is_collab=No",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0562,
+        "confidence": 0.8452,
+        "lift": 9.206,
+        "leverage": 0.0501,
+        "conviction": 5.8683,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "instrumentalness=Instrumental AND loudness=Low AND valence=Low",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0606,
+        "confidence": 0.7949,
+        "lift": 8.6582,
+        "leverage": 0.0536,
+        "conviction": 4.4289,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "instrumentalness=Instrumental AND loudness=Low AND speechiness=Low",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0635,
+        "confidence": 0.7383,
+        "lift": 8.0409,
+        "leverage": 0.0556,
+        "conviction": 3.4699,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "instrumentalness=Instrumental AND liveness=Studio AND loudness=Low",
+        "consequents": "cluster=C4_Acoustic Instrumental",
+        "support": 0.0669,
+        "confidence": 0.7197,
+        "lift": 7.8392,
+        "leverage": 0.0584,
+        "conviction": 3.2406,
+        "rule_length": 4
+      }
+    ]
+  },
+  "hit_rules_summary": {
+    "min_support": 0.015,
+    "min_confidence": 0.15,
+    "min_lift": 1.3,
+    "max_len": 4,
+    "frequent_itemset_count": 14209,
+    "rule_count": 87,
+    "max_lift": 1.7827,
+    "top_rules": [
+      {
+        "antecedents": "cluster=C1_Upbeat & Danceable AND instrumentalness=Vocal AND valence=Medium",
+        "consequents": "is_hit=Hit",
+        "support": 0.0165,
+        "confidence": 0.1949,
+        "lift": 1.7827,
+        "leverage": 0.0072,
+        "conviction": 1.1063,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "energy=Medium AND instrumentalness=Vocal AND loudness=High",
+        "consequents": "is_hit=Hit",
+        "support": 0.0178,
+        "confidence": 0.1921,
+        "lift": 1.7572,
+        "leverage": 0.0077,
+        "conviction": 1.1025,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "cluster=C1_Upbeat & Danceable AND instrumentalness=Vocal AND is_collab=Yes",
+        "consequents": "is_hit=Hit",
+        "support": 0.0166,
+        "confidence": 0.1903,
+        "lift": 1.741,
+        "leverage": 0.0071,
+        "conviction": 1.1001,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "energy=Medium AND loudness=High",
+        "consequents": "is_hit=Hit",
+        "support": 0.0184,
+        "confidence": 0.1867,
+        "lift": 1.7076,
+        "leverage": 0.0076,
+        "conviction": 1.0951,
+        "rule_length": 3
+      },
+      {
+        "antecedents": "danceability=High AND instrumentalness=Vocal AND is_collab=Yes",
+        "consequents": "is_hit=Hit",
+        "support": 0.0153,
+        "confidence": 0.184,
+        "lift": 1.6827,
+        "leverage": 0.0062,
+        "conviction": 1.0915,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "danceability=High AND instrumentalness=Vocal AND loudness=High",
+        "consequents": "is_hit=Hit",
+        "support": 0.0178,
+        "confidence": 0.1832,
+        "lift": 1.6752,
+        "leverage": 0.0072,
+        "conviction": 1.0904,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "acousticness=Medium AND instrumentalness=Vocal AND is_collab=Yes",
+        "consequents": "is_hit=Hit",
+        "support": 0.0151,
+        "confidence": 0.18,
+        "lift": 1.6462,
+        "leverage": 0.0059,
+        "conviction": 1.0862,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "cluster=C1_Upbeat & Danceable AND danceability=High AND loudness=High",
+        "consequents": "is_hit=Hit",
+        "support": 0.0165,
+        "confidence": 0.1784,
+        "lift": 1.6315,
+        "leverage": 0.0064,
+        "conviction": 1.084,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "energy=Medium AND explicit=No AND loudness=High",
+        "consequents": "is_hit=Hit",
+        "support": 0.0153,
+        "confidence": 0.1782,
+        "lift": 1.6301,
+        "leverage": 0.0059,
+        "conviction": 1.0838,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "cluster=C1_Upbeat & Danceable AND valence=Medium",
+        "consequents": "is_hit=Hit",
+        "support": 0.0174,
+        "confidence": 0.1778,
+        "lift": 1.6266,
+        "leverage": 0.0067,
+        "conviction": 1.0833,
+        "rule_length": 3
+      },
+      {
+        "antecedents": "cluster=C1_Upbeat & Danceable AND is_collab=Yes",
+        "consequents": "is_hit=Hit",
+        "support": 0.0173,
+        "confidence": 0.1769,
+        "lift": 1.618,
+        "leverage": 0.0066,
+        "conviction": 1.0821,
+        "rule_length": 3
+      },
+      {
+        "antecedents": "cluster=C1_Upbeat & Danceable AND liveness=Studio AND loudness=High",
+        "consequents": "is_hit=Hit",
+        "support": 0.0176,
+        "confidence": 0.1756,
+        "lift": 1.6057,
+        "leverage": 0.0066,
+        "conviction": 1.0803,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "explicit=Yes",
+        "consequents": "is_hit=Hit",
+        "support": 0.015,
+        "confidence": 0.1751,
+        "lift": 1.6018,
+        "leverage": 0.0056,
+        "conviction": 1.0798,
+        "rule_length": 2
+      },
+      {
+        "antecedents": "acousticness=Medium AND instrumentalness=Vocal AND valence=Medium",
+        "consequents": "is_hit=Hit",
+        "support": 0.0166,
+        "confidence": 0.1728,
+        "lift": 1.5805,
+        "leverage": 0.0061,
+        "conviction": 1.0767,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "acousticness=Medium AND cluster=C1_Upbeat & Danceable AND energy=Medium",
+        "consequents": "is_hit=Hit",
+        "support": 0.0176,
+        "confidence": 0.1711,
+        "lift": 1.565,
+        "leverage": 0.0063,
+        "conviction": 1.0745,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "energy=Medium AND instrumentalness=Vocal AND valence=Medium",
+        "consequents": "is_hit=Hit",
+        "support": 0.0171,
+        "confidence": 0.1708,
+        "lift": 1.562,
+        "leverage": 0.0062,
+        "conviction": 1.0741,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "instrumentalness=Vocal AND loudness=High AND valence=Medium",
+        "consequents": "is_hit=Hit",
+        "support": 0.0175,
+        "confidence": 0.1707,
+        "lift": 1.5616,
+        "leverage": 0.0063,
+        "conviction": 1.074,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "cluster=C1_Upbeat & Danceable AND instrumentalness=Vocal AND loudness=High",
+        "consequents": "is_hit=Hit",
+        "support": 0.024,
+        "confidence": 0.1703,
+        "lift": 1.5579,
+        "leverage": 0.0086,
+        "conviction": 1.0735,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "cluster=C1_Upbeat & Danceable AND instrumentalness=Vocal AND tempo=Low",
+        "consequents": "is_hit=Hit",
+        "support": 0.0181,
+        "confidence": 0.1702,
+        "lift": 1.5562,
+        "leverage": 0.0065,
+        "conviction": 1.0733,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "instrumentalness=Vocal AND liveness=Studio AND loudness=High",
+        "consequents": "is_hit=Hit",
+        "support": 0.027,
+        "confidence": 0.1694,
+        "lift": 1.5494,
+        "leverage": 0.0096,
+        "conviction": 1.0723,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "danceability=High AND loudness=High",
+        "consequents": "is_hit=Hit",
+        "support": 0.0185,
+        "confidence": 0.1682,
+        "lift": 1.5383,
+        "leverage": 0.0065,
+        "conviction": 1.0708,
+        "rule_length": 3
+      },
+      {
+        "antecedents": "acousticness=Medium AND danceability=High AND instrumentalness=Vocal",
+        "consequents": "is_hit=Hit",
+        "support": 0.0223,
+        "confidence": 0.1678,
+        "lift": 1.5345,
+        "leverage": 0.0078,
+        "conviction": 1.0702,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "energy=Medium AND is_collab=Yes",
+        "consequents": "is_hit=Hit",
+        "support": 0.0157,
+        "confidence": 0.1669,
+        "lift": 1.5262,
+        "leverage": 0.0054,
+        "conviction": 1.0691,
+        "rule_length": 3
+      },
+      {
+        "antecedents": "acousticness=Medium AND is_collab=Yes",
+        "consequents": "is_hit=Hit",
+        "support": 0.0159,
+        "confidence": 0.1668,
+        "lift": 1.5256,
+        "leverage": 0.0055,
+        "conviction": 1.069,
+        "rule_length": 3
+      },
+      {
+        "antecedents": "acousticness=Medium AND instrumentalness=Vocal AND tempo=Low",
+        "consequents": "is_hit=Hit",
+        "support": 0.0162,
+        "confidence": 0.1664,
+        "lift": 1.5216,
+        "leverage": 0.0055,
+        "conviction": 1.0684,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "energy=Medium AND instrumentalness=Vocal AND liveness=Studio",
+        "consequents": "is_hit=Hit",
+        "support": 0.0295,
+        "confidence": 0.1663,
+        "lift": 1.5206,
+        "leverage": 0.0101,
+        "conviction": 1.0683,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "instrumentalness=Vocal AND is_collab=Yes AND liveness=Studio",
+        "consequents": "is_hit=Hit",
+        "support": 0.0208,
+        "confidence": 0.1655,
+        "lift": 1.5134,
+        "leverage": 0.0071,
+        "conviction": 1.0673,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "acousticness=Medium AND instrumentalness=Vocal AND liveness=Studio",
+        "consequents": "is_hit=Hit",
+        "support": 0.0301,
+        "confidence": 0.1652,
+        "lift": 1.511,
+        "leverage": 0.0102,
+        "conviction": 1.0669,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "danceability=High AND energy=Medium AND instrumentalness=Vocal",
+        "consequents": "is_hit=Hit",
+        "support": 0.0199,
+        "confidence": 0.165,
+        "lift": 1.5088,
+        "leverage": 0.0067,
+        "conviction": 1.0666,
+        "rule_length": 4
+      },
+      {
+        "antecedents": "acousticness=Medium AND instrumentalness=Vocal AND loudness=High",
+        "consequents": "is_hit=Hit",
+        "support": 0.0189,
+        "confidence": 0.164,
+        "lift": 1.5,
+        "leverage": 0.0063,
+        "conviction": 1.0654,
+        "rule_length": 4
+      }
+    ]
+  },
+  "generated_figures": [
+    "association_rules_scatter.png",
+    "association_hit_rules.png"
+  ]
+}

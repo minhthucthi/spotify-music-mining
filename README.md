@@ -37,8 +37,8 @@ Dự án khai phá dữ liệu âm nhạc Spotify sử dụng các thuật toán
    - Phân nhóm bài hát dựa trên 9 đặc trưng âm học liên tục bằng K-Means (đánh giá `K = 2..10` qua Elbow, Silhouette, Calinski-Harabasz, Davies-Bouldin; chọn K tối ưu trong dải giàu ngữ nghĩa `4..6`) và đối chứng với Agglomerative (Ward) & Gaussian Mixture Model (GMM).
    - Tự động đặt nhãn mô tả cụm, lập hồ sơ cụm và trực quan hóa bằng PCA 2D và Radar Chart.
 7. **Association Rules**:
-   - Rời rạc hóa các đặc trưng âm học theo phân vị (Low/Medium/High).
-   - Tìm tập phổ biến và sinh luật kết hợp bằng FP-Growth dựa trên Support, Confidence và Lift.
+   - Rời rạc hóa kết hợp (Hybrid: phân vị Low/Medium/High cho 6 biến phân bố rộng và ngưỡng nghiệp vụ Spotify cho `instrumentalness`, `speechiness`, `liveness`).
+   - Khai phá hai nhánh luật kết hợp vế phải đơn bằng FP-Growth: luật tổng quát (âm học + cụm + ngữ cảnh) và luật hướng tới `is_hit=Hit` dựa trên Support, Confidence và Lift.
 8. **Interactive Dashboard (Streamlit)**:
    - Trực quan hóa kết quả EDA, Classification, Clustering, Association Rules và tích hợp công cụ dự đoán Hit tương tác trên giao diện web Streamlit (`app/streamlit_app.py`).
 
@@ -90,6 +90,7 @@ spotify-music-mining/
 │   │   └── build_features.py
 │   ├── models/
 │   │   ├── __init__.py
+│   │   ├── association_rules.py
 │   │   ├── clustering.py
 │   │   ├── evaluate_classification.py
 │   │   └── train_classification.py
@@ -104,7 +105,8 @@ spotify-music-mining/
 │   ├── test_eda.py
 │   ├── test_features.py
 │   ├── test_classification.py
-│   └── test_clustering.py
+│   ├── test_clustering.py
+│   └── test_association_rules.py
 ├── .env.example
 ├── .gitignore
 ├── pyproject.toml

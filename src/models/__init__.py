@@ -17,6 +17,10 @@ __all__ = [
     "compare_clustering_algorithms",
     "build_cluster_profiles",
     "run_clustering_pipeline",
+    "discretize_audio_features",
+    "encode_transactions",
+    "mine_rules_fpgrowth",
+    "run_association_rules_pipeline",
 ]
 
 
@@ -50,4 +54,13 @@ def __getattr__(name: str) -> Any:
         from src.models import clustering
 
         return getattr(clustering, name)
+    if name in (
+        "discretize_audio_features",
+        "encode_transactions",
+        "mine_rules_fpgrowth",
+        "run_association_rules_pipeline",
+    ):
+        from src.models import association_rules
+
+        return getattr(association_rules, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
