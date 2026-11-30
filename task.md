@@ -2,7 +2,7 @@
 
 Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự chuẩn của một dự án khai phá dữ liệu hoàn chỉnh (CRISP-DM), từ khởi tạo hạ tầng đến điều phối pipeline đầu cuối.
 
-**Tiến độ hiện tại:** Hoàn thành 6/10 task (Task 1 đến Task 6). Các task từ 7 đến 10 đang ở trạng thái chờ triển khai.
+**Tiến độ hiện tại:** Hoàn thành 7/10 task (Task 1 đến Task 7). Các task từ 8 đến 10 đang ở trạng thái chờ triển khai.
 
 ---
 
@@ -144,23 +144,25 @@ Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự 
 
 ## Task 7: Phân cụm bài hát (Clustering)
 
-- **Trạng thái:** Chưa thực hiện
+- **Trạng thái:** Đã hoàn thành
 - **Mục tiêu:** Khám phá các nhóm phong cách âm nhạc tự nhiên dựa trên đặc trưng âm học và đối chiếu giữa nhiều thuật toán phân cụm.
 - **Công việc chi tiết:**
-  - [ ] Chuẩn hóa 11 audio features bằng `StandardScaler` cho bài toán phân cụm.
-  - [ ] Chạy K-Means trong khoảng `k_min=2` đến `k_max=10`, ghi nhận và vẽ biểu đồ Elbow (Inertia), Silhouette Score, Calinski-Harabasz Index và Davies-Bouldin Index để chọn số cụm K tối ưu.
-  - [ ] Thử nghiệm thuật toán đối chứng (Agglomerative Clustering hoặc DBSCAN trên tập mẫu/toàn bộ dữ liệu) để kiểm tra độ ổn định cấu trúc cụm.
-  - [ ] Phân tích hồ sơ từng cụm (`cluster_profiles.csv`): giá trị trung bình các audio features, số lượng bài, tỷ lệ Hit trong từng cụm và Top thể loại đặc trưng của cụm.
-  - [ ] Trực quan hóa phân cụm bằng PCA 2D scatter plot và Radar Chart cho từng cụm vào `outputs/figures/`.
-  - [ ] Xuất dữ liệu gắn nhãn cụm `data/processed/spotify_with_clusters.csv` và viết unit test kiểm tra phân cụm.
+  - [x] Chuẩn hóa 9 đặc trưng âm học liên tục bằng `StandardScaler` (loại bỏ `key` và `mode` rời rạc để tối ưu khoảng cách Euclidean).
+  - [x] Chạy K-Means trong khoảng `k_min=2` đến `k_max=10`, ghi nhận và vẽ biểu đồ Elbow (Inertia), Silhouette Score, Calinski-Harabasz Index và Davies-Bouldin Index; chọn `K` tối ưu trong dải giàu ngữ nghĩa `4..6` đồng thời ghi nhận đỉnh Silhouette toàn cục.
+  - [x] Đối chứng K-Means với Agglomerative Clustering (Ward) và Gaussian Mixture Model (GMM) trên tập mẫu phân tầng 10,000 bài (so sánh Silhouette, Calinski-Harabasz, Davies-Bouldin và Adjusted Rand Index).
+  - [x] Tự động gán nhãn mô tả cụm theo z-score đặc trưng và lập hồ sơ từng cụm (`cluster_profiles.csv`): giá trị trung bình 9 audio features, số lượng bài, tỷ lệ Hit trong từng cụm và Top 5 thể loại đặc trưng.
+  - [x] Trực quan hóa phân cụm bằng 3 biểu đồ (`clustering_k_selection.png`, `clustering_pca_2d.png`, `clustering_radar_charts.png`) vào `outputs/figures/`.
+  - [x] Lưu model Pipeline tại `outputs/models/cluster_model.joblib`, xuất `data/processed/spotify_with_clusters.csv`, `outputs/reports/clustering_metrics.json` và viết unit test (`tests/test_clustering.py`).
 - **Tệp liên quan:**
   - `src/models/clustering.py`
   - `tests/test_clustering.py`
+  - `outputs/models/cluster_model.joblib` (output)
   - `data/processed/spotify_with_clusters.csv` (output)
-  - `outputs/reports/cluster_profiles.csv` (output)
+  - `outputs/reports/cluster_profiles.csv`, `outputs/reports/clustering_metrics.json` (output)
   - `outputs/figures/` (output)
 - **Tiêu chí hoàn thành:** Lựa chọn K có cơ sở định lượng từ nhiều chỉ số đánh giá, bảng hồ sơ cụm giải thích được đặc trưng từng nhóm nhạc, unit test đạt 100%.
-- **Thông điệp commit đề xuất:** `feat(clustering): implement K-Means clustering and cluster profiling`
+- **Commit đã thực hiện:**
+  - `5c327c1 feat(clustering): implement K-Means clustering and cluster profiling`
 
 ---
 
