@@ -2,7 +2,7 @@
 
 Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự chuẩn của một dự án khai phá dữ liệu hoàn chỉnh (CRISP-DM), từ khởi tạo hạ tầng đến điều phối pipeline đầu cuối.
 
-**Tiến độ hiện tại:** Hoàn thành 8/10 task (Task 1 đến Task 8). Các task 9 và 10 đang ở trạng thái chờ triển khai.
+**Tiến độ hiện tại:** Hoàn thành 9/10 task (Task 1 đến Task 9). Task 10 đang ở trạng thái chờ triển khai.
 
 ---
 
@@ -191,21 +191,24 @@ Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự 
 
 ## Task 9: Điều phối pipeline đầu cuối và báo cáo tổng hợp
 
-- **Trạng thái:** Chưa thực hiện
+- **Trạng thái:** Đã hoàn thành
 - **Mục tiêu:** Kết nối toàn bộ các bước từ nạp dữ liệu đến mô hình hóa thành một lệnh chạy thống nhất, xuất dữ liệu tổng hợp cho dashboard và hoàn thiện báo cáo kết quả.
 - **Công việc chi tiết:**
-  - [ ] Xây dựng điểm chạy thống nhất `src/pipeline.py` hỗ trợ `python -m src.pipeline` và tùy chọn `--stage` (`ingest`, `clean`, `eda`, `classify`, `cluster`, `rules`, `all`).
-  - [ ] Tổng hợp bảng dữ liệu sạch phục vụ dashboard Streamlit (`data/processed/spotify_dashboard_data.csv`) kết hợp metadata bài hát, nhãn thực tế/dự đoán trung thực (OOF & Hold-out Test), nhãn cụm và hồ sơ phân cụm.
-  - [ ] Tạo notebook tổng hợp kết quả và phân tích insights cuối cùng (`notebooks/02_final_report.ipynb`).
-  - [ ] Viết kiểm thử tích hợp end-to-end (`tests/test_pipeline.py`) chạy toàn bộ pipeline trên tập dữ liệu mẫu tổng hợp.
-  - [ ] Cập nhật hoàn chỉnh `README.md` với hướng dẫn chạy toàn bộ pipeline và tóm tắt kết quả đạt được.
+  - [x] Xây dựng điểm chạy thống nhất `src/pipeline.py` hỗ trợ `python -m src.pipeline` và tùy chọn `--stage` (`ingest`, `clean`, `eda`, `features`, `classify`, `cluster`, `rules`, `dashboard_data`, `all`), xuất báo cáo thời gian chạy `outputs/reports/pipeline_run_summary.json`.
+  - [x] Tổng hợp bảng dữ liệu sạch phục vụ dashboard Streamlit (`data/processed/spotify_dashboard_data.csv`) kết hợp metadata bài hát, nhãn thực tế/dự đoán trung thực (OOF & Hold-out Test), nhãn cụm và 2 tọa độ tính sẵn `pca_1`, `pca_2`.
+  - [x] Tạo notebook tổng hợp kết quả, phân tích insights chuyên sâu và khuyến nghị thực tiễn (`notebooks/02_final_report.ipynb`).
+  - [x] Viết kiểm thử tích hợp end-to-end (`tests/test_pipeline.py`) chạy toàn bộ 8 bước pipeline trên tập dữ liệu mẫu tổng hợp.
+  - [x] Cập nhật hoàn chỉnh `README.md` với hướng dẫn chạy toàn bộ pipeline và tóm tắt kết quả thực nghiệm đạt được.
 - **Tệp liên quan:**
   - `src/pipeline.py`
   - `notebooks/02_final_report.ipynb`
   - `tests/test_pipeline.py`
+  - `data/processed/spotify_dashboard_data.csv` (output)
+  - `outputs/reports/pipeline_run_summary.json` (output)
   - `README.md`
 - **Tiêu chí hoàn thành:** Chạy `python -m src.pipeline --stage all` thành công từ đầu đến cuối; toàn bộ unit test và integration test đều đạt.
-- **Thông điệp commit đề xuất:** `feat(pipeline): add end-to-end pipeline runner and final report`
+- **Commit đã thực hiện:**
+  - `2fb743c feat(pipeline): add end-to-end pipeline runner and final report`
 
 ---
 
