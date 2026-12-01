@@ -1,0 +1,28 @@
+{
+  "requested_stage": "dashboard_data",
+  "executed_stages": [
+    "dashboard_data"
+  ],
+  "total_duration_sec": 2.32,
+  "stages": {
+    "dashboard_data": {
+      "status": "completed",
+      "duration_sec": 2.32,
+      "details": {
+        "output_path": "spotify_dashboard_data.csv",
+        "row_count": 89725,
+        "column_count": 36,
+        "pca_explained_variance_pct": {
+          "pca_1": 32.0,
+          "pca_2": 16.04,
+          "total_2d": 48.04
+        },
+        "missing_core_cells": 0,
+        "prediction_sources": {
+          "oof_cv": 71780,
+          "holdout_test": 17945
+        }
+      }
+    }
+  }
+}

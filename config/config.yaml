@@ -12,9 +12,11 @@ data:
   featured_filename: "spotify_featured.csv"
   classification_predictions_filename: "spotify_classification_predictions.csv"
   clustered_filename: "spotify_with_clusters.csv"
+  dashboard_data_filename: "spotify_dashboard_data.csv"
   validation_report_filename: "raw_data_validation_report.json"
   cleaning_report_filename: "cleaning_report.json"
   feature_report_filename: "feature_engineering_report.json"
+  pipeline_summary_filename: "pipeline_run_summary.json"
 
 validation:
   required_metadata_columns:

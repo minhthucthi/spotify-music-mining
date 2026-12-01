@@ -69,7 +69,8 @@ spotify-music-mining/
 │   ├── interim/
 │   └── processed/
 ├── notebooks/
-│   └── 01_eda.ipynb
+│   ├── 01_eda.ipynb
+│   └── 02_final_report.ipynb
 ├── outputs/
 │   ├── figures/
 │   ├── models/
@@ -77,6 +78,7 @@ spotify-music-mining/
 ├── src/
 │   ├── __init__.py
 │   ├── config.py
+│   ├── pipeline.py
 │   ├── data/
 │   │   ├── __init__.py
 │   │   ├── clean.py
@@ -106,7 +108,8 @@ spotify-music-mining/
 │   ├── test_features.py
 │   ├── test_classification.py
 │   ├── test_clustering.py
-│   └── test_association_rules.py
+│   ├── test_association_rules.py
+│   └── test_pipeline.py
 ├── .env.example
 ├── .gitignore
 ├── pyproject.toml
@@ -127,13 +130,16 @@ cp .env.example .env
 # Điền KAGGLE_USERNAME và KAGGLE_KEY nếu cần xác thực Kaggle
 ```
 
-### 3. Thu thập và kiểm tra dữ liệu thô
+### 3. Chạy pipeline khai phá dữ liệu
 ```bash
-# Tải tự động từ Kaggle (hoặc đọc lại nếu đã có trong data/raw/)
-python -m src.data.ingest
+# Chạy toàn bộ pipeline đầu cuối (ingest -> clean -> eda -> features -> classify -> cluster -> rules -> dashboard_data)
+python -m src.pipeline --stage all
 
 # Hoặc nạp trực tiếp từ một file CSV local có sẵn
-python -m src.data.ingest --input-csv path/to/spotify_tracks.csv
+python -m src.pipeline --stage all --input-csv path/to/spotify_tracks.csv
+
+# Hoặc chạy từng bước riêng lẻ
+python -m src.pipeline --stage dashboard_data
 ```
 
 ### 4. Chạy kiểm thử
@@ -145,6 +151,13 @@ python -m pytest -v
 ```bash
 streamlit run app/streamlit_app.py
 ```
+
+## Tóm tắt kết quả thực nghiệm (89,725 bài hát sạch, 113 thể loại)
+
+- **Tiền xử lý dữ liệu:** Từ `114,000` bản ghi thô -> `89,725` bài hát duy nhất (`0` NaN, `0` trùng `track_id`, ngưỡng Hit `popularity >= 60` chiếm `10.93%`).
+- **Classification (Phân loại Hit / Not Hit):** `HistGradientBoostingClassifier` dẫn đầu trong 4 mô hình với Stratified 5-Fold CV `PR-AUC = 0.4606`, `ROC-AUC = 0.8686`; trên tập Hold-out Test (`17,945` bài) đạt `PR-AUC = 0.4460`, `ROC-AUC = 0.8654` và `F1 = 0.4602` tại ngưỡng tối ưu OOF `0.66`. Đặc trưng quan trọng nhất theo Permutation Importance là `track_genre` (`0.3141`), `instrumentalness` (`0.0342`), `duration_min` (`0.0180`).
+- **Clustering (Phân cụm âm học):** K-Means trên 9 đặc trưng âm học liên tục chọn `K = 6` (`Silhouette = 0.1851`, `Davies-Bouldin = 1.4750`), vượt trội Agglomerative (Ward) và GMM. Cụm có tỷ lệ Hit cao nhất là `C1 - Upbeat & Danceable` (`14.17%`), thấp nhất là `C0 - Spoken & Speech-Heavy` (`1.52%`).
+- **Association Rules (FP-Growth):** Sinh `4,939` luật tổng quát (`Lift` tối đa `11.86`) và `87` luật hướng tới `is_hit=Hit` (`Lift` tối đa `1.78`, nâng tỷ lệ Hit từ `10.93%` lên `19.49%`).
 
 ## Thư viện chính
 
