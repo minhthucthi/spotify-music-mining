@@ -1,27 +1,37 @@
 """Page 4: Clustering exploration (PCA 2D & profiles) and FP-Growth Association Rules."""
 
+import math
+
 import altair as alt
 import pandas as pd
 import streamlit as st
 
 from app.dashboard_logic import (
+    ensure_artifacts_or_stop,
     filter_association_rules,
     load_all_reports,
     load_app_config,
     load_dashboard_dataframe,
+    load_pipeline_summary,
     load_rules_tables,
 )
 from src.config import resolve_path
 
+ensure_artifacts_or_stop(require_models=False)
+
 cfg = load_app_config()
 df = load_dashboard_dataframe()
 reports = load_all_reports()
+pipeline_summary = load_pipeline_summary()
 clust_report = reports["clustering"]
 ar_summary = reports["association_rules"]
 
+selected_k = int(clust_report["k_selection"]["selected_k"])
+n_clust_features = int(clust_report["dataset"]["feature_count"])
+
 st.caption(
-    "Khám phá cấu trúc 6 cụm âm nhạc K-Means (9 đặc trưng âm học liên tục) và bộ lọc tương tác cho "
-    "các luật kết hợp FP-Growth (nhánh tổng quát và nhánh hướng tới is_hit=Hit)."
+    f"Khám phá cấu trúc {selected_k} cụm âm nhạc K-Means ({n_clust_features} đặc trưng âm học liên tục) "
+    "và bộ lọc tương tác cho các luật kết hợp FP-Growth (nhánh tổng quát và nhánh hướng tới is_hit=Hit)."
 )
 
 section = st.segmented_control(
@@ -35,23 +45,33 @@ if section == "Phân cụm (Clustering)":
     k_sel = clust_report["k_selection"]
     comp = clust_report["algorithm_comparison"]
     profiles_df = pd.DataFrame(clust_report["cluster_profiles"])
+    comp_sample_n = int(comp["sample_size"])
+
+    pca_var = (
+        pipeline_summary.get("stages", {})
+        .get("dashboard_data", {})
+        .get("details", {})
+        .get("pca_explained_variance_pct", {})
+    )
+    pc1_label = f"PC1 ({pca_var['pca_1']:.1f}% Variance)" if "pca_1" in pca_var else "PC1"
+    pc2_label = f"PC2 ({pca_var['pca_2']:.1f}% Variance)" if "pca_2" in pca_var else "PC2"
 
     with st.container(horizontal=True):
-        st.metric("Số cụm K được chọn", str(k_sel["selected_k"]), border=True)
-        st.metric("Silhouette (K=6)", f"{k_sel['selected_k_metrics']['silhouette']:.4f}", border=True)
-        st.metric("Davies-Bouldin (K=6)", f"{k_sel['selected_k_metrics']['davies_bouldin']:.4f}", border=True)
+        st.metric("Số cụm K được chọn", str(selected_k), border=True)
+        st.metric(f"Silhouette (K={selected_k})", f"{k_sel['selected_k_metrics']['silhouette']:.4f}", border=True)
+        st.metric(f"Davies-Bouldin (K={selected_k})", f"{k_sel['selected_k_metrics']['davies_bouldin']:.4f}", border=True)
         st.metric(
             "ARI (Ward vs K-Means)",
             f"{comp['algorithms']['agglomerative_ward']['ari_vs_kmeans']:.4f}",
             border=True,
         )
 
-    col_pca, col_k = st.columns([1.35, 1.0])
+    col_pca, col_k = st.columns([1.3, 1.0])
 
     with col_pca:
         with st.container(border=True):
-            st.subheader("Phân bố PCA 2D tương tác (mẫu 3,000 bài hát)")
             sample_n = min(3000, len(df))
+            st.subheader(f"Phân bố PCA 2D tương tác (mẫu {sample_n:,} bài hát)")
             pca_sample = df.sample(n=sample_n, random_state=42)[
                 ["track_name", "artists", "track_genre", "popularity", "cluster_label", "pca_1", "pca_2"]
             ]
@@ -59,40 +79,56 @@ if section == "Phân cụm (Clustering)":
                 alt.Chart(pca_sample)
                 .mark_circle(size=28, opacity=0.6)
                 .encode(
-                    x=alt.X("pca_1:Q", title="PC1 (32.0% Variance)"),
-                    y=alt.Y("pca_2:Q", title="PC2 (16.0% Variance)"),
+                    x=alt.X("pca_1:Q", title=pc1_label),
+                    y=alt.Y("pca_2:Q", title=pc2_label),
                     color=alt.Color("cluster_label:N", title="Cluster Persona"),
                     tooltip=["track_name:N", "artists:N", "track_genre:N", "popularity:Q", "cluster_label:N"],
                 )
                 .interactive()
-                .properties(height=390)
+                .properties(height=420)
             )
             st.altair_chart(pca_chart, width="stretch", alt="Interactive PCA 2D scatter plot colored by cluster persona")
 
     with col_k:
         with st.container(border=True):
-            st.subheader("Đánh giá K = 2..10 (Silhouette và Davies-Bouldin)")
+            st.subheader(f"Đánh giá K = {k_sel['k_min']}..{k_sel['k_max']} (trục Y độc lập)")
             k_df = pd.DataFrame(k_sel["k_evaluations"])
-            k_long = k_df.melt(
-                id_vars=["k"],
-                value_vars=["silhouette", "davies_bouldin"],
-                var_name="metric",
-                value_name="value",
-            )
-            k_chart = (
-                alt.Chart(k_long)
-                .mark_line(point=True)
+            selected_rule = alt.Chart(pd.DataFrame({"k": [selected_k]})).mark_rule(
+                color="#D97706", strokeDash=[4, 4], strokeWidth=1.8
+            ).encode(x="k:O")
+
+            sil_chart = (
+                alt.Chart(k_df)
+                .mark_line(point=True, color="#0F766E")
+                .encode(
+                    x=alt.X("k:O", title=""),
+                    y=alt.Y("silhouette:Q", title="Silhouette (Higher)"),
+                    tooltip=["k:O", "silhouette:Q", "calinski_harabasz:Q"],
+                )
+                .properties(height=120)
+            ) + selected_rule
+
+            db_chart = (
+                alt.Chart(k_df)
+                .mark_line(point=True, color="#DC2626")
                 .encode(
                     x=alt.X("k:O", title="Number of Clusters (K)"),
-                    y=alt.Y("value:Q", title="Metric Value"),
-                    color=alt.Color("metric:N", title="Metric"),
-                    tooltip=["k:O", "metric:N", "value:Q"],
+                    y=alt.Y("davies_bouldin:Q", title="Davies-Bouldin (Lower)"),
+                    tooltip=["k:O", "davies_bouldin:Q", "inertia:Q"],
                 )
-                .properties(height=200)
-            )
-            st.altair_chart(k_chart, width="stretch", alt="K-Means silhouette and Davies-Bouldin scores across K=2 to 10")
+                .properties(height=120)
+            ) + selected_rule
 
-            st.markdown("**So sánh 3 thuật toán tại K = 6 (mẫu 10,000 bài)**")
+            k_combined = alt.vconcat(sil_chart, db_chart).resolve_scale(y="independent")
+            st.altair_chart(
+                k_combined,
+                width="stretch",
+                alt="Independent Silhouette and Davies-Bouldin curves across K values",
+            )
+            if k_sel.get("selection_rationale"):
+                st.caption(k_sel["selection_rationale"])
+
+            st.markdown(f"**So sánh 3 thuật toán tại K = {selected_k} (mẫu {comp_sample_n:,} bài)**")
             alg_df = pd.DataFrame(comp["algorithms"]).T.reset_index().rename(columns={"index": "algorithm"})
             st.dataframe(
                 alg_df,
@@ -102,7 +138,7 @@ if section == "Phân cụm (Clustering)":
             )
 
     with st.container(border=True):
-        st.subheader("Hồ sơ chi tiết 6 cụm âm nhạc")
+        st.subheader(f"Hồ sơ chi tiết {selected_k} cụm âm nhạc")
         st.dataframe(
             profiles_df[
                 [
@@ -117,7 +153,7 @@ if section == "Phân cụm (Clustering)":
             ],
             hide_index=True,
             width="stretch",
-            alt="Summary profile table for the six K-Means audio clusters",
+            alt="Summary profile table for the K-Means audio clusters",
         )
 
     radar_path = resolve_path(cfg["outputs"]["figures_dir"]) / "clustering_radar_charts.png"
@@ -133,6 +169,9 @@ else:
     if hit_rules_df.empty:
         hit_rules_df = pd.DataFrame(ar_summary["hit_rules_summary"]["top_rules"])
 
+    gen_max_lift = ar_summary["general_rules_summary"].get("max_lift") or 0.0
+    hit_max_lift = ar_summary["hit_rules_summary"].get("max_lift") or 0.0
+
     with st.container(horizontal=True):
         st.metric(
             "Tổng luật tổng quát",
@@ -141,7 +180,7 @@ else:
         )
         st.metric(
             "Lift tối đa (tổng quát)",
-            f"{ar_summary['general_rules_summary']['max_lift']:.2f}x",
+            f"{gen_max_lift:.2f}x",
             border=True,
         )
         st.metric(
@@ -151,7 +190,7 @@ else:
         )
         st.metric(
             "Lift tối đa (Hit)",
-            f"{ar_summary['hit_rules_summary']['max_lift']:.2f}x",
+            f"{hit_max_lift:.2f}x",
             border=True,
         )
 
@@ -161,19 +200,45 @@ else:
         default="Luật hướng tới is_hit=Hit",
         key="ar_branch_select",
     ) or "Luật hướng tới is_hit=Hit"
-    active_rules = hit_rules_df if branch == "Luật hướng tới is_hit=Hit" else gen_rules_df
+    is_hit_branch = branch == "Luật hướng tới is_hit=Hit"
+    active_rules = hit_rules_df if is_hit_branch else gen_rules_df
 
     with st.container(border=True):
         f1, f2, f3, f4 = st.columns(4)
-        min_supp_default = 0.015 if branch == "Luật hướng tới is_hit=Hit" else 0.05
-        min_conf_default = 0.15 if branch == "Luật hướng tới is_hit=Hit" else 0.40
-        min_lift_default = 1.30 if branch == "Luật hướng tới is_hit=Hit" else 1.20
+        ar_cfg = cfg["association_rules"]
+        min_supp_default = float(
+            ar_cfg["hit_rules"]["min_support"] if is_hit_branch else ar_cfg["min_support"]
+        )
+        min_conf_default = float(
+            ar_cfg["hit_rules"]["min_confidence"] if is_hit_branch else ar_cfg["min_confidence"]
+        )
+        min_lift_default = float(
+            ar_cfg["hit_rules"]["min_lift"] if is_hit_branch else ar_cfg["min_lift"]
+        )
 
-        bkey = "hit" if branch == "Luật hướng tới is_hit=Hit" else "gen"
-        min_supp = f1.slider("Min Support", 0.01, 0.30, min_supp_default, 0.005, key=f"ar_supp_{bkey}")
-        min_conf = f2.slider("Min Confidence", 0.10, 0.95, min_conf_default, 0.02, key=f"ar_conf_{bkey}")
-        min_lift = f3.slider("Min Lift", 1.0, 10.0, min_lift_default, 0.1, key=f"ar_lift_{bkey}")
-        kw = f4.text_input("Tìm từ khóa đặc trưng (ví dụ loudness, collab)", value="", key=f"ar_kw_{bkey}")
+        observed_max_lift = (
+            float(active_rules["lift"].max())
+            if (not active_rules.empty and "lift" in active_rules.columns)
+            else 2.0
+        )
+        lift_slider_max = max(
+            round(min_lift_default + 0.5, 2),
+            round(math.ceil(observed_max_lift * 10.0) / 10.0, 2),
+        )
+        lift_step = 0.05 if is_hit_branch else 0.1
+
+        bkey = "hit" if is_hit_branch else "gen"
+        min_supp = f1.slider("Min Support", 0.01, 0.30, min(min_supp_default, 0.30), 0.005, key=f"ar_supp_{bkey}")
+        min_conf = f2.slider("Min Confidence", 0.10, 0.95, min(min_conf_default, 0.95), 0.02, key=f"ar_conf_{bkey}")
+        min_lift = f3.slider(
+            "Min Lift",
+            1.0,
+            lift_slider_max,
+            min(min_lift_default, lift_slider_max),
+            lift_step,
+            key=f"ar_lift_{bkey}",
+        )
+        kw = f4.text_input("Tìm từ khóa đặc trưng (ví dụ loudness, macro_genre, collab)", value="", key=f"ar_kw_{bkey}")
 
     filtered_rules = filter_association_rules(
         active_rules,
@@ -203,7 +268,7 @@ else:
                         tooltip=["antecedents:N", "consequents:N", "support:Q", "confidence:Q", "lift:Q"],
                     )
                     .interactive()
-                    .properties(height=340)
+                    .properties(height=360)
                 )
                 st.altair_chart(sc_chart, width="stretch", alt="Scatter plot of association rule support versus confidence colored by lift")
 
@@ -217,10 +282,15 @@ else:
                     .mark_bar(color="#0F766E")
                     .encode(
                         x=alt.X("lift:Q", title="Lift"),
-                        y=alt.Y("rule_label:N", sort="-x", title="Rule"),
+                        y=alt.Y(
+                            "rule_label:N",
+                            sort="-x",
+                            title="Rule",
+                            axis=alt.Axis(labelLimit=380),
+                        ),
                         tooltip=["rule_label:N", "support:Q", "confidence:Q", "lift:Q"],
                     )
-                    .properties(height=340)
+                    .properties(height=360)
                 )
                 st.altair_chart(top_chart, width="stretch", alt="Top 12 association rules ranked by Lift")
 

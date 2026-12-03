@@ -4,8 +4,15 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from app.dashboard_logic import load_all_reports, load_app_config, load_dashboard_dataframe
+from app.dashboard_logic import (
+    ensure_artifacts_or_stop,
+    load_all_reports,
+    load_app_config,
+    load_dashboard_dataframe,
+)
 from src.config import resolve_path
+
+ensure_artifacts_or_stop(require_models=False)
 
 cfg = load_app_config()
 df = load_dashboard_dataframe()
@@ -13,8 +20,18 @@ reports = load_all_reports()
 eda_summary = reports["eda"]
 hit_threshold = int(cfg["classification"]["hit_popularity_threshold"])
 
+primary_genre_count = int(df["track_genre"].nunique())
+ml_info = eda_summary.get("genre_analysis", {}).get("multi_label_genre_analysis")
+if ml_info:
+    genre_desc = (
+        f"{primary_genre_count:,} thể loại chính / "
+        f"{int(ml_info['unique_all_genres_count']):,} thể loại đa nhãn"
+    )
+else:
+    genre_desc = f"{primary_genre_count:,} thể loại"
+
 st.caption(
-    f"Khám phá {len(df):,} bài hát Spotify đã làm sạch qua 113 thể loại "
+    f"Khám phá {len(df):,} bài hát Spotify đã làm sạch qua {genre_desc} "
     f"(ngưỡng Hit: popularity >= {hit_threshold})."
 )
 
@@ -68,7 +85,7 @@ mean_pop = float(filtered["popularity"].mean()) if n_tracks else 0.0
 
 with st.container(horizontal=True):
     st.metric("Tổng số bài hát", f"{n_tracks:,}", border=True)
-    st.metric("Số thể loại", f"{n_genres:,}", border=True)
+    st.metric("Số thể loại chính", f"{n_genres:,}", border=True)
     st.metric(f"Tỷ lệ Hit (>= {hit_threshold})", f"{hit_rate:.2f}%", border=True)
     st.metric("Popularity trung bình", f"{mean_pop:.1f}", border=True)
     st.metric("Tỷ lệ popularity = 0", f"{zero_pop_rate:.2f}%", border=True)
@@ -170,6 +187,20 @@ with col_zero:
             hide_index=True,
             width="stretch",
             alt="Correlation with popularity comparing all tracks versus non-zero popularity tracks",
+        )
+
+if ml_info and ml_info.get("top_genres_affected_by_dedup"):
+    with st.expander("Phân tích thể loại đa nhãn (all_genres) và ảnh hưởng khử trùng lặp A-Z"):
+        st.caption(
+            f"Có {ml_info['multi_genre_track_count']:,} bài ({ml_info['multi_genre_track_pct']:.2f}%) "
+            f"thuộc từ 2 thể loại trở lên. Giữ đủ {ml_info['unique_all_genres_count']} thể loại trong `all_genres` "
+            "giúp tránh thiên lệch khi khử trùng lặp theo thứ tự bảng chữ cái."
+        )
+        st.dataframe(
+            pd.DataFrame(ml_info["top_genres_affected_by_dedup"]),
+            hide_index=True,
+            width="stretch",
+            alt="Top genres most affected by single-label alphabetical deduplication",
         )
 
 # Optional static EDA gallery guarded by toggle

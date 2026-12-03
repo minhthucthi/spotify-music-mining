@@ -10,7 +10,10 @@ import pandas as pd
 import streamlit as st
 
 from src.config import load_config, resolve_path
-from src.features.build_features import get_model_input_columns
+from src.features.build_features import (
+    get_all_model_input_columns,
+    get_multilabel_genre_column,
+)
 from src.models.evaluate_classification import compute_binary_metrics
 
 
@@ -21,6 +24,52 @@ def load_json_report(report_path: Path) -> dict[str, Any]:
     return json.loads(report_path.read_text(encoding="utf-8"))
 
 
+def check_required_artifacts(
+    config: dict[str, Any] | None = None,
+    require_models: bool = False,
+) -> list[str]:
+    """Return human-readable paths for any missing pipeline artifacts needed by a page."""
+    cfg = config if config is not None else load_config()
+    reports_dir = resolve_path(cfg["outputs"]["reports_dir"])
+    proc_dir = resolve_path(cfg["data"]["processed_dir"])
+    models_dir = resolve_path(cfg["outputs"]["models_dir"])
+
+    required_paths: list[Path] = [
+        proc_dir / cfg["data"].get("dashboard_data_filename", "spotify_dashboard_data.csv"),
+        reports_dir / cfg["data"]["validation_report_filename"],
+        reports_dir / cfg["data"]["cleaning_report_filename"],
+        reports_dir / cfg["eda"]["summary_filename"],
+        reports_dir / cfg["data"]["feature_report_filename"],
+        reports_dir / cfg["classification"]["metrics_report_filename"],
+        reports_dir / cfg["clustering"]["metrics_report_filename"],
+        reports_dir / cfg["association_rules"]["summary_filename"],
+    ]
+    if require_models:
+        required_paths.extend(
+            [
+                models_dir / cfg["classification"]["model_filename"],
+                models_dir / cfg["clustering"]["model_filename"],
+            ]
+        )
+
+    return [str(p) for p in required_paths if not p.is_file()]
+
+
+def ensure_artifacts_or_stop(require_models: bool = False) -> None:
+    """Display a friendly setup guide and halt page rendering if pipeline outputs are missing."""
+    missing = check_required_artifacts(require_models=require_models)
+    if missing:
+        st.error(
+            "Chưa tìm thấy đầy đủ dữ liệu hoặc mô hình đã huấn luyện trên đĩa. "
+            "Hãy chạy pipeline khai phá dữ liệu trước khi mở Dashboard."
+        )
+        st.code("python -m src.pipeline --stage all", language="bash")
+        with st.expander("Danh sách tệp còn thiếu"):
+            for item in missing:
+                st.write(f"- `{item}`")
+        st.stop()
+
+
 @st.cache_data(ttl="1h")
 def load_app_config() -> dict[str, Any]:
     """Load centralized YAML configuration."""
@@ -29,7 +78,7 @@ def load_app_config() -> dict[str, Any]:
 
 @st.cache_data(ttl="1h")
 def load_dashboard_dataframe() -> pd.DataFrame:
-    """Load the unified 89,725-track dashboard dataset."""
+    """Load the unified Spotify dashboard dataset."""
     cfg = load_config()
     path = (
         resolve_path(cfg["data"]["processed_dir"])
@@ -38,7 +87,7 @@ def load_dashboard_dataframe() -> pd.DataFrame:
     if not path.is_file():
         raise FileNotFoundError(
             f"Unified dashboard dataset not found at {path}. "
-            "Run 'python -m src.pipeline --stage dashboard_data' first."
+            "Run 'python -m src.pipeline --stage all' first."
         )
     return pd.read_csv(path)
 
@@ -63,6 +112,19 @@ def load_all_reports() -> dict[str, dict[str, Any]]:
             reports_dir / cfg["association_rules"]["summary_filename"]
         ),
     }
+
+
+@st.cache_data(ttl="1h")
+def load_pipeline_summary() -> dict[str, Any]:
+    """Load optional pipeline_run_summary.json containing PCA variance metadata."""
+    cfg = load_config()
+    summary_path = (
+        resolve_path(cfg["outputs"]["reports_dir"])
+        / cfg["data"].get("pipeline_summary_filename", "pipeline_run_summary.json")
+    )
+    if not summary_path.is_file():
+        return {}
+    return load_json_report(summary_path)
 
 
 @st.cache_data(ttl="1h")
@@ -96,6 +158,33 @@ def load_trained_models() -> tuple[Any, Any]:
     return joblib.load(clf_path), joblib.load(clust_path)
 
 
+def _transform_cluster_features(
+    df_features: pd.DataFrame,
+    cluster_model: Any,
+    feature_cols: list[str],
+) -> np.ndarray:
+    """Apply clustering preprocessing steps (optional IQRClipper + StandardScaler)."""
+    X: Any = df_features[feature_cols]
+    named_steps = getattr(cluster_model, "named_steps", {})
+    if "iqr_clip" in named_steps:
+        X = named_steps["iqr_clip"].transform(X)
+    if "scaler" in named_steps:
+        X = named_steps["scaler"].transform(X)
+    return np.asarray(X, dtype=float)
+
+
+@st.cache_data(ttl="1h")
+def get_standardized_catalog_matrix(
+    _dashboard_df: pd.DataFrame,
+    _cluster_model: Any,
+    feature_cols: tuple[str, ...],
+    cache_key: str,
+) -> np.ndarray:
+    """Cache the standardized audio feature matrix of the full catalog for fast similarity search."""
+    _ = cache_key  # Included explicitly in cache key to prevent collisions across datasets
+    return _transform_cluster_features(_dashboard_df, _cluster_model, list(feature_cols))
+
+
 def build_prediction_input_row(
     raw_inputs: dict[str, Any],
     config: dict[str, Any],
@@ -107,7 +196,23 @@ def build_prediction_input_row(
     danceability = float(raw_inputs["danceability"])
     valence = float(raw_inputs["valence"])
     instrumentalness = float(raw_inputs["instrumentalness"])
+    tempo = float(raw_inputs["tempo"])
     artist_count = max(1, int(raw_inputs["artist_count"]))
+    primary_genre = str(raw_inputs["track_genre"]).strip().lower()
+
+    # Build multi-label all_genres string when secondary genres or explicit all_genres are provided
+    raw_all_genres = raw_inputs.get("all_genres")
+    secondary_genres = raw_inputs.get("secondary_genres", [])
+    tokens: set[str] = set()
+    if primary_genre:
+        tokens.add(primary_genre)
+    if isinstance(raw_all_genres, str) and raw_all_genres.strip():
+        tokens.update(t.strip().lower() for t in raw_all_genres.split(";") if t.strip())
+    elif isinstance(raw_all_genres, (list, tuple, set)):
+        tokens.update(str(t).strip().lower() for t in raw_all_genres if str(t).strip())
+    if isinstance(secondary_genres, (list, tuple, set)):
+        tokens.update(str(t).strip().lower() for t in secondary_genres if str(t).strip())
+    all_genres_str = ";".join(sorted(tokens)) if tokens else primary_genre
 
     row: dict[str, Any] = {
         "danceability": danceability,
@@ -118,7 +223,7 @@ def build_prediction_input_row(
         "instrumentalness": instrumentalness,
         "liveness": float(raw_inputs["liveness"]),
         "valence": valence,
-        "tempo": float(raw_inputs["tempo"]),
+        "tempo": tempo,
         "duration_min": float(raw_inputs["duration_min"]),
         "artist_count": artist_count,
         "energy_danceability": round(energy * danceability, 6),
@@ -127,13 +232,16 @@ def build_prediction_input_row(
         "explicit": int(raw_inputs["explicit"]),
         "is_collab": int(artist_count >= 2),
         "is_instrumental": int(instrumentalness > instrumental_threshold),
+        "is_zero_tempo": int(tempo <= 0.0),
         "key": int(raw_inputs["key"]),
         "time_signature": int(raw_inputs["time_signature"]),
-        "track_genre": str(raw_inputs["track_genre"]).strip().lower(),
+        "track_genre": primary_genre,
     }
+    multilabel_col = get_multilabel_genre_column(config)
+    if multilabel_col:
+        row[multilabel_col] = all_genres_str
 
-    num_cols, bin_cols, cat_cols = get_model_input_columns(config)
-    ordered_cols = num_cols + bin_cols + cat_cols
+    ordered_cols = get_all_model_input_columns(config, include_genre=True)
     return pd.DataFrame([row])[ordered_cols]
 
 
@@ -175,11 +283,12 @@ def find_similar_tracks(
     cluster_model: Any,
     feature_cols: list[str],
     top_k: int = 5,
+    catalog_mat: np.ndarray | None = None,
 ) -> pd.DataFrame:
     """Find top-k nearest real Spotify tracks in standardized audio feature space."""
-    scaler = cluster_model.named_steps["scaler"]
-    query_vec = scaler.transform(input_df[feature_cols])[0]
-    catalog_mat = scaler.transform(dashboard_df[feature_cols])
+    query_vec = _transform_cluster_features(input_df, cluster_model, feature_cols)[0]
+    if catalog_mat is None:
+        catalog_mat = _transform_cluster_features(dashboard_df, cluster_model, feature_cols)
 
     distances = np.linalg.norm(catalog_mat - query_vec, axis=1)
     k = min(top_k, len(dashboard_df))
@@ -268,8 +377,13 @@ def get_sample_track_presets(dashboard_df: pd.DataFrame) -> dict[str, dict[str, 
         if sub.empty:
             continue
         row = sub.sort_values("popularity", ascending=False).iloc[0]
+        primary_g = str(row["track_genre"]).strip().lower()
+        all_g_raw = str(row["all_genres"]).strip().lower() if "all_genres" in row and pd.notna(row["all_genres"]) else primary_g
+        secondary_g = [g for g in all_g_raw.split(";") if g and g != primary_g]
         presets[f"{label} - {row['track_name']} ({row['artists']})"] = {
-            "track_genre": str(row["track_genre"]),
+            "track_genre": primary_g,
+            "secondary_genres": secondary_g,
+            "all_genres": all_g_raw,
             "artist_count": int(row.get("artist_count", 1)),
             "explicit": int(row["explicit"]),
             "key": int(row["key"]),

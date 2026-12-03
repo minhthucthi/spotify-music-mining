@@ -1,5 +1,6 @@
 """Tests for Task 10 Streamlit dashboard logic and headless AppTest rendering."""
 
+import copy
 from pathlib import Path
 from typing import Any
 
@@ -7,22 +8,29 @@ import joblib
 import numpy as np
 import pandas as pd
 import pytest
+import streamlit as st
+import yaml
 from streamlit.testing.v1 import AppTest
 
 from app.dashboard_logic import (
     build_prediction_input_row,
+    check_required_artifacts,
     compute_threshold_metrics,
     filter_association_rules,
     find_similar_tracks,
     get_sample_track_presets,
+    get_standardized_catalog_matrix,
     predict_hit_and_cluster,
 )
-from src.config import PROJECT_ROOT, load_config, resolve_path
+from src.config import PROJECT_ROOT, load_config
+from src.pipeline import run_pipeline
+from tests.test_pipeline import _make_fast_pipeline_config, _make_synthetic_raw_csv
 
 
 def _sample_raw_inputs() -> dict[str, Any]:
     return {
         "track_genre": "Pop",
+        "secondary_genres": ["dance"],
         "artist_count": 2,
         "explicit": 1,
         "key": 5,
@@ -41,17 +49,44 @@ def _sample_raw_inputs() -> dict[str, Any]:
     }
 
 
+def _build_synthetic_dashboard_env(tmp_path: Path) -> tuple[dict[str, Any], Path]:
+    """Run the fast synthetic end-to-end pipeline and persist a temporary config.yaml."""
+    cfg = _make_fast_pipeline_config(tmp_path)
+    source_csv = _make_synthetic_raw_csv(tmp_path / "input" / "raw_sample.csv", n_rows=180)
+    run_pipeline(
+        stage="all",
+        config=cfg,
+        input_csv=source_csv,
+        generate_plots=True,
+        save_summary=True,
+    )
+    cfg_path = tmp_path / "test_config.yaml"
+    cfg_path.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
+    return cfg, cfg_path
+
+
 def test_build_prediction_input_row_computes_engineered_features_and_column_order() -> None:
     cfg = load_config()
     input_df = build_prediction_input_row(_sample_raw_inputs(), cfg)
 
     assert len(input_df) == 1
-    assert input_df.shape[1] == 20
-    assert input_df.loc[0, "track_genre"] == "pop"
+    assert input_df.shape[1] == 21
+    assert input_df.loc[0, "all_genres"] == "dance;pop"
     assert input_df.loc[0, "is_collab"] == 1
     assert input_df.loc[0, "is_instrumental"] == 0
+    assert input_df.loc[0, "is_zero_tempo"] == 0
     assert input_df.loc[0, "energy_danceability"] == pytest.approx(0.624)
     assert input_df.loc[0, "mood_intensity"] == pytest.approx(0.56)
+
+
+def test_check_required_artifacts_detects_missing_files(tmp_path: Path) -> None:
+    cfg = copy.deepcopy(load_config())
+    cfg["data"]["processed_dir"] = str(tmp_path / "processed")
+    cfg["outputs"]["reports_dir"] = str(tmp_path / "reports")
+    cfg["outputs"]["models_dir"] = str(tmp_path / "models")
+
+    missing = check_required_artifacts(config=cfg, require_models=True)
+    assert len(missing) >= 10
 
 
 def test_compute_threshold_metrics_filters_split_cleanly() -> None:
@@ -91,60 +126,68 @@ def test_filter_association_rules_by_metrics_and_keyword() -> None:
     assert "is_collab=Yes" in res.loc[0, "antecedents"]
 
 
-def test_real_models_live_inference_and_similar_tracks() -> None:
-    cfg = load_config()
-    clf_path = resolve_path(cfg["outputs"]["models_dir"]) / cfg["classification"]["model_filename"]
-    clust_path = resolve_path(cfg["outputs"]["models_dir"]) / cfg["clustering"]["model_filename"]
-    dash_path = resolve_path(cfg["data"]["processed_dir"]) / cfg["data"]["dashboard_data_filename"]
-
-    if not (clf_path.is_file() and clust_path.is_file() and dash_path.is_file()):
-        pytest.skip("Real pipeline artifacts not present in workspace")
+def test_synthetic_models_live_inference_and_cached_similar_tracks(tmp_path: Path) -> None:
+    cfg, _ = _build_synthetic_dashboard_env(tmp_path)
+    clf_path = Path(cfg["outputs"]["models_dir"]) / cfg["classification"]["model_filename"]
+    clust_path = Path(cfg["outputs"]["models_dir"]) / cfg["clustering"]["model_filename"]
+    dash_path = Path(cfg["data"]["processed_dir"]) / cfg["data"]["dashboard_data_filename"]
 
     hit_model = joblib.load(clf_path)
     cluster_model = joblib.load(clust_path)
-    dash_df = pd.read_csv(dash_path, nrows=500)
+    dash_df = pd.read_csv(dash_path)
 
     input_df = build_prediction_input_row(_sample_raw_inputs(), cfg)
+    n_clusters = int(dash_df["cluster"].nunique())
     profiles = [
         {"cluster": c, "cluster_label": f"Persona {c}", "hit_rate_pct": 10.0, "top_genres": "pop"}
-        for c in range(6)
+        for c in range(n_clusters)
     ]
     pred = predict_hit_and_cluster(
         input_df=input_df,
         hit_model=hit_model,
         cluster_model=cluster_model,
         config=cfg,
-        threshold=0.66,
+        threshold=0.35,
         cluster_profiles=profiles,
     )
     assert 0.0 <= pred["hit_probability"] <= 1.0
     assert pred["predicted_label"] in {"Hit", "Not Hit"}
-    assert 0 <= pred["cluster_id"] < 6
+    assert 0 <= pred["cluster_id"] < n_clusters
+
+    feature_cols = list(cfg["clustering"]["features"])
+    catalog_mat = get_standardized_catalog_matrix(
+        dash_df, cluster_model, tuple(feature_cols), cache_key="test_synth_matrix"
+    )
+    assert catalog_mat.shape == (len(dash_df), len(feature_cols))
 
     sim_df = find_similar_tracks(
         input_df=input_df,
         dashboard_df=dash_df,
         cluster_model=cluster_model,
-        feature_cols=list(cfg["clustering"]["features"]),
+        feature_cols=feature_cols,
         top_k=5,
+        catalog_mat=catalog_mat,
     )
     assert len(sim_df) == 5
     assert sim_df["distance"].is_monotonic_increasing
 
     presets = get_sample_track_presets(dash_df)
     assert isinstance(presets, dict)
+    assert len(presets) >= 1
 
 
-def test_streamlit_app_renders_all_pages_without_exception() -> None:
-    dash_path = resolve_path(load_config()["data"]["processed_dir"]) / "spotify_dashboard_data.csv"
-    if not dash_path.is_file():
-        pytest.skip("Dashboard dataset not generated yet")
+def test_streamlit_app_renders_all_pages_without_exception(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, cfg_path = _build_synthetic_dashboard_env(tmp_path)
+    monkeypatch.setenv("SPOTIFY_CONFIG_PATH", str(cfg_path))
+    st.cache_data.clear()
+    st.cache_resource.clear()
 
     entrypoint = PROJECT_ROOT / "app" / "streamlit_app.py"
-    at = AppTest.from_file(str(entrypoint), default_timeout=20).run()
+    at = AppTest.from_file(str(entrypoint), default_timeout=30).run()
     assert not at.exception
 
-    # Switch through remaining pages and ensure each renders cleanly
     for page_path in (
         "app_pages/02_classification.py",
         "app_pages/03_hit_predictor.py",
@@ -152,3 +195,6 @@ def test_streamlit_app_renders_all_pages_without_exception() -> None:
     ):
         at.switch_page(page_path).run()
         assert not at.exception
+
+    st.cache_data.clear()
+    st.cache_resource.clear()
