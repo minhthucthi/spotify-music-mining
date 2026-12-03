@@ -33,6 +33,28 @@ _EMPTY_RULES_COLS = [
     "rule_length",
 ]
 
+_MACRO_GENRE_KEYWORDS: list[tuple[str, tuple[str, ...]]] = [
+    ("Pop", ("pop", "k-pop", "j-pop", "cantopop", "mandopop", "indie-pop", "power-pop", "synth-pop", "dance")),
+    ("Rock_Metal", ("rock", "metal", "punk", "grunge", "emo", "goth", "hardcore", "grindcore", "alt-rock", "guitar")),
+    ("Electronic_Dance", ("edm", "electro", "house", "techno", "trance", "dubstep", "drum-and-bass", "breakbeat", "club", "disco", "garage", "idm", "minimal", "detroit")),
+    ("HipHop_RnB", ("hip-hop", "r-n-b", "rap", "trap", "trip-hop", "funk", "groove")),
+    ("Acoustic_Folk", ("acoustic", "folk", "country", "bluegrass", "singer-songwriter", "songwriter", "honky-tonk", "indie")),
+    ("Latin_World", ("latin", "latino", "salsa", "samba", "reggaeton", "reggae", "forro", "mpb", "pagode", "sertanejo", "brazil", "afrobeat", "indian", "iranian", "turkish", "french", "german", "spanish", "swedish", "malay", "tango", "world", "dancehall", "dub", "ska")),
+    ("Classical_Ambient", ("classical", "ambient", "piano", "opera", "new-age", "sleep", "study", "chill", "soundtrack", "anime")),
+    ("Jazz_Blues_Soul", ("jazz", "blues", "soul", "gospel")),
+]
+
+
+def map_macro_genre(genre: Any) -> str:
+    """Group fine-grained Spotify track_genre values into 9 interpretable macro-genre families."""
+    g = str(genre).strip().lower() if pd.notna(genre) else ""
+    if not g:
+        return "Other"
+    for family, keywords in _MACRO_GENRE_KEYWORDS:
+        if g in keywords or any(kw in g for kw in keywords):
+            return family
+    return "Other"
+
 
 def discretize_audio_features(
     df: pd.DataFrame,
@@ -91,6 +113,9 @@ def discretize_audio_features(
 
     if "is_collab" in df.columns:
         discretized["is_collab"] = np.where(df["is_collab"].astype(int) == 1, "Yes", "No")
+
+    if bool(ar_cfg.get("include_macro_genre", True)) and "track_genre" in df.columns:
+        discretized["macro_genre"] = df["track_genre"].map(map_macro_genre)
 
     if target_col in df.columns:
         discretized["is_hit"] = np.where(df[target_col].astype(int) == 1, "Hit", "NotHit")

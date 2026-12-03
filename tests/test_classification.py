@@ -81,6 +81,17 @@ def _make_fast_temp_config(tmp_path: Path) -> dict[str, Any]:
     cfg["classification"]["cv_folds"] = 3
     cfg["classification"]["threshold_grid_size"] = 19
     cfg["classification"]["permutation_importance_repeats"] = 2
+    cfg["classification"]["calibration"] = {"enabled": True, "method": "isotonic", "cv": 3}
+    cfg["classification"]["tuning"] = {
+        "enabled": True,
+        "cv_folds": 2,
+        "hist_gradient_boosting_grid": [
+            {"max_iter": 15, "learning_rate": 0.1, "max_leaf_nodes": 15, "min_samples_leaf": 5, "l2_regularization": 0.0},
+            {"max_iter": 20, "learning_rate": 0.08, "max_leaf_nodes": 15, "min_samples_leaf": 5, "l2_regularization": 0.1},
+        ],
+    }
+    cfg["classification"]["run_ablation_audio_only"] = True
+    cfg["classification"]["run_artist_grouped_cv"] = True
     cfg["classification"]["models"] = {
         "logistic_regression": {"max_iter": 300, "C": 1.0},
         "decision_tree": {"max_depth": 6, "min_samples_leaf": 3},
@@ -181,7 +192,15 @@ def test_run_classification_pipeline_end_to_end_saves_artifacts_and_figures(
         "hist_gradient_boosting",
     }
     assert report["best_model_name"] in report["models"]
-    assert len(report["generated_figures"]) == 4
+    assert report["best_model_calibrated"] is True
+    assert report["calibration"]["enabled"] is True
+    assert "raw_brier_score" in report["calibration"]["diagnostics"]
+    assert "calibrated_brier_score" in report["calibration"]["diagnostics"]
+    assert report["hyperparameter_tuning"] is not None
+    assert len(report["hyperparameter_tuning"]["trials"]) == 2
+    assert report["ablation_audio_only"] is not None
+    assert report["artist_grouped_cv"] is not None
+    assert len(report["generated_figures"]) == 5
 
     model_path = Path(cfg["outputs"]["models_dir"]) / cfg["classification"]["model_filename"]
     pred_path = proc_dir / cfg["data"]["classification_predictions_filename"]

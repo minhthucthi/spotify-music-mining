@@ -8,7 +8,7 @@ from typing import Any
 
 import pandas as pd
 
-from src.config import load_config, resolve_path
+from src.config import load_config, load_environment, resolve_path
 from src.data.validate import save_validation_report, validate_raw_dataset
 from src.utils.logger import get_logger
 
@@ -40,6 +40,7 @@ def normalize_raw_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 def download_kaggle_dataset(dataset_id: str, target_csv_path: Path) -> Path:
     """Download a Kaggle dataset via kagglehub and copy its main CSV to target_csv_path."""
+    load_environment()
     try:
         import kagglehub  # type: ignore import-not-found
     except ImportError as exc:

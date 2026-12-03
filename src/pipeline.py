@@ -14,7 +14,7 @@ from src.config import load_config, resolve_path
 from src.data.clean import run_cleaning_pipeline
 from src.data.ingest import ingest_raw_data
 from src.eda.analyze import run_eda_pipeline
-from src.features.build_features import run_feature_engineering_pipeline
+from src.features.build_features import IQRClipper, run_feature_engineering_pipeline
 from src.models.association_rules import run_association_rules_pipeline
 from src.models.clustering import run_clustering_pipeline
 from src.models.train_classification import run_classification_pipeline
@@ -89,7 +89,15 @@ def build_dashboard_dataset(
 
     feature_cols = [col for col in clust_cfg["features"] if col in dashboard_df.columns]
     random_state = int(proj_cfg.get("random_state", 42))
-    X_scaled = StandardScaler().fit_transform(dashboard_df[feature_cols].to_numpy(dtype=float))
+    cleaning_cfg = cfg.get("cleaning", {})
+    clip_cols = [c for c in cleaning_cfg.get("iqr_clip_columns", ["loudness", "tempo"]) if c in feature_cols]
+    iqr_mult = float(cleaning_cfg.get("iqr_multiplier", 1.5))
+    X_clipped = IQRClipper(
+        clip_columns=clip_cols,
+        multiplier=iqr_mult,
+        zero_as_missing_columns=("tempo",),
+    ).fit_transform(dashboard_df[feature_cols])
+    X_scaled = StandardScaler().fit_transform(X_clipped)
     pca = PCA(n_components=2, random_state=random_state)
     coords = pca.fit_transform(X_scaled)
     dashboard_df["pca_1"] = coords[:, 0].round(4)

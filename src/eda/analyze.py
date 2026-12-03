@@ -353,6 +353,82 @@ def analyze_genres(
             }
         result["explicit_hit_rates"] = explicit_stats
 
+    if "all_genres" in df.columns and "popularity" in df.columns and not df.empty:
+        is_hit = (df["popularity"] >= hit_threshold).astype(int)
+        exploded = (
+            df[["popularity", "all_genres"]]
+            .assign(_is_hit=is_hit, _genre=df["all_genres"].fillna("").astype(str).str.split(";"))
+            .explode("_genre")
+        )
+        exploded["_genre"] = exploded["_genre"].astype(str).str.strip().str.lower()
+        exploded = exploded.loc[exploded["_genre"] != ""]
+
+        ml_grouped = (
+            exploded.groupby("_genre", as_index=False)
+            .agg(
+                track_count=("popularity", "count"),
+                mean_popularity=("popularity", "mean"),
+                hit_count=("_is_hit", "sum"),
+            )
+            .rename(columns={"_genre": "genre"})
+        )
+        ml_grouped["mean_popularity"] = ml_grouped["mean_popularity"].round(2)
+        ml_grouped["hit_rate_pct"] = (
+            ml_grouped["hit_count"] / ml_grouped["track_count"] * 100.0
+        ).round(2)
+
+        ml_eligible = ml_grouped[ml_grouped["track_count"] >= min_tracks]
+        if ml_eligible.empty:
+            ml_eligible = ml_grouped
+
+        ml_by_hit = ml_eligible.sort_values(
+            by=["hit_rate_pct", "mean_popularity", "genre"],
+            ascending=[False, False, True],
+        ).head(top_n)
+
+        # Quantify A-Z tie-breaking track loss when comparing exploded all_genres vs primary track_genre
+        primary_counts = (
+            df["track_genre"].value_counts().to_dict() if "track_genre" in df.columns else {}
+        )
+        loss_df = ml_grouped[["genre", "track_count", "hit_rate_pct"]].copy()
+        loss_df["primary_track_count"] = loss_df["genre"].map(primary_counts).fillna(0).astype(int)
+        loss_df["lost_to_alphabetical_dedup"] = (
+            loss_df["track_count"] - loss_df["primary_track_count"]
+        )
+        loss_top = loss_df.sort_values(
+            by=["lost_to_alphabetical_dedup", "genre"], ascending=[False, True]
+        ).head(10)
+
+        multi_count = (
+            int((df["genre_count"] > 1).sum())
+            if "genre_count" in df.columns
+            else int(df["all_genres"].astype(str).str.contains(";", regex=False).sum())
+        )
+        result["multi_label_genre_analysis"] = {
+            "unique_all_genres_count": int(len(ml_grouped)),
+            "multi_genre_track_count": multi_count,
+            "multi_genre_track_pct": round((multi_count / len(df)) * 100.0, 2),
+            "top_genres_by_hit_rate_multilabel": [
+                {
+                    "genre": str(r.genre),
+                    "track_count": int(r.track_count),
+                    "mean_popularity": float(r.mean_popularity),
+                    "hit_rate_pct": float(r.hit_rate_pct),
+                }
+                for r in ml_by_hit.itertuples(index=False)
+            ],
+            "top_genres_affected_by_dedup": [
+                {
+                    "genre": str(r.genre),
+                    "multilabel_track_count": int(r.track_count),
+                    "primary_track_count": int(r.primary_track_count),
+                    "lost_to_alphabetical_dedup": int(r.lost_to_alphabetical_dedup),
+                    "multilabel_hit_rate_pct": float(r.hit_rate_pct),
+                }
+                for r in loss_top.itertuples(index=False)
+            ],
+        }
+
     return result
 
 

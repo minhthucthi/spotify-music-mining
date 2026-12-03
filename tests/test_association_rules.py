@@ -12,6 +12,7 @@ from src.config import load_config
 from src.models.association_rules import (
     discretize_audio_features,
     encode_transactions,
+    map_macro_genre,
     mine_rules_fpgrowth,
     run_association_rules_pipeline,
 )
@@ -109,6 +110,22 @@ def test_discretize_audio_features_applies_hybrid_quantile_and_domain_bins() -> 
     assert set(disc["is_hit"].unique()) == {"Hit", "NotHit"}
     assert "energy" in meta["quantile_bins"]
     assert "instrumentalness" in meta["domain_bins"]
+
+
+def test_map_macro_genre_and_discretization_includes_macro_genre() -> None:
+    assert map_macro_genre("pop") == "Pop"
+    assert map_macro_genre("k-pop") == "Pop"
+    assert map_macro_genre("black-metal") == "Rock_Metal"
+    assert map_macro_genre("edm") == "Electronic_Dance"
+    assert map_macro_genre("classical") == "Classical_Ambient"
+    assert map_macro_genre("unknown-xyz") == "Other"
+
+    cfg = load_config()
+    df = _make_sample_clustered_df(30)
+    df["track_genre"] = ["pop", "classical", "rock"] * 10
+    disc, _ = discretize_audio_features(df, cfg)
+    assert "macro_genre" in disc.columns
+    assert set(disc["macro_genre"].unique()) == {"Pop", "Classical_Ambient", "Rock_Metal"}
 
 
 def test_encode_transactions_and_mine_rules_filters_single_consequent_and_lift() -> None:

@@ -83,13 +83,37 @@ def standardize_types_and_strings(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def remove_duplicates(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
-    """Remove exact duplicate rows and deduplicate track_id keeping highest popularity."""
+    """Remove exact duplicate rows and deduplicate track_id keeping highest popularity.
+
+    Preserves multi-label genre membership in ``all_genres`` and ``genre_count`` prior to
+    dropping duplicate ``track_id`` rows so alphabetical tie-breaking does not discard
+    secondary genres.
+    """
     before_exact = len(df)
     out = df.drop_duplicates().copy()
     exact_removed = int(before_exact - len(out))
 
     track_id_removed = 0
     if "track_id" in out.columns:
+        genre_agg_map: dict[str, str] | None = None
+        genre_count_map: dict[str, int] | None = None
+        if "track_genre" in out.columns:
+            genre_series = (
+                out["track_genre"]
+                .fillna("")
+                .astype(str)
+                .str.strip()
+                .str.lower()
+            )
+            grouped_genres = (
+                pd.DataFrame({"track_id": out["track_id"], "_g": genre_series})
+                .loc[lambda d: d["_g"] != ""]
+                .groupby("track_id")["_g"]
+                .agg(lambda vals: sorted(set(vals)))
+            )
+            genre_agg_map = {tid: ";".join(gs) for tid, gs in grouped_genres.items()}
+            genre_count_map = {tid: int(len(gs)) for tid, gs in grouped_genres.items()}
+
         sort_cols: list[str] = ["track_id"]
         ascending: list[bool] = [True]
         if "popularity" in out.columns:
@@ -103,6 +127,14 @@ def remove_duplicates(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
         before_track = len(out)
         out = out.drop_duplicates(subset=["track_id"], keep="first").copy()
         track_id_removed = int(before_track - len(out))
+
+        if genre_agg_map is not None and genre_count_map is not None:
+            out["all_genres"] = (
+                out["track_id"]
+                .map(genre_agg_map)
+                .fillna(out["track_genre"].astype(str).str.strip().str.lower())
+            )
+            out["genre_count"] = out["track_id"].map(genre_count_map).fillna(1).astype("int64")
 
     return out, {
         "exact_duplicates_removed": exact_removed,
@@ -184,6 +216,7 @@ def clean_dataset(
     )
     clip_cols = list(cleaning_cfg.get("iqr_clip_columns", []))
     iqr_multiplier = float(cleaning_cfg.get("iqr_multiplier", 1.5))
+    apply_iqr_in_cleaning = bool(cleaning_cfg.get("apply_iqr_clip_in_cleaning", False))
 
     rows_before = int(len(df))
 
@@ -193,12 +226,15 @@ def clean_dataset(
     cleaned_df = standardize_types_and_strings(cleaned_df)
     cleaned_df, dup_stats = remove_duplicates(cleaned_df)
     cleaned_df, range_removed = filter_domain_ranges(cleaned_df, column_ranges=column_ranges)
-    cleaned_df, outlier_stats = cap_selected_outliers(
-        cleaned_df,
-        clip_cols=clip_cols,
-        protected_cols=protected_cols,
-        multiplier=iqr_multiplier,
-    )
+    if apply_iqr_in_cleaning:
+        cleaned_df, outlier_stats = cap_selected_outliers(
+            cleaned_df,
+            clip_cols=clip_cols,
+            protected_cols=protected_cols,
+            multiplier=iqr_multiplier,
+        )
+    else:
+        outlier_stats = {}
     cleaned_df = cleaned_df.reset_index(drop=True)
 
     rows_after = int(len(cleaned_df))
@@ -211,6 +247,27 @@ def clean_dataset(
         else 0
     )
 
+    unique_primary_genres = (
+        int(cleaned_df["track_genre"].nunique()) if "track_genre" in cleaned_df.columns else 0
+    )
+    if "all_genres" in cleaned_df.columns:
+        all_genre_tokens = {
+            token
+            for entry in cleaned_df["all_genres"].dropna().astype(str)
+            for token in entry.split(";")
+            if token
+        }
+        unique_all_genres = len(all_genre_tokens)
+    else:
+        unique_all_genres = unique_primary_genres
+
+    multi_genre_tracks_count = (
+        int((cleaned_df["genre_count"] > 1).sum()) if "genre_count" in cleaned_df.columns else 0
+    )
+    zero_tempo_tracks_count = (
+        int((cleaned_df["tempo"] <= 0.0).sum()) if "tempo" in cleaned_df.columns else 0
+    )
+
     report: dict[str, Any] = {
         "rows_before": rows_before,
         "rows_after": rows_after,
@@ -220,8 +277,14 @@ def clean_dataset(
         "exact_duplicates_removed": dup_stats["exact_duplicates_removed"],
         "track_id_duplicates_removed": dup_stats["track_id_duplicates_removed"],
         "range_violations_removed": range_removed,
+        "iqr_clip_applied_in_cleaning": apply_iqr_in_cleaning,
+        "iqr_clip_deferred_to_model_pipeline": [] if apply_iqr_in_cleaning else clip_cols,
         "outliers_capped": outlier_stats,
         "protected_skewed_features": protected_cols,
+        "unique_primary_genres": unique_primary_genres,
+        "unique_all_genres": unique_all_genres,
+        "multi_genre_tracks_count": multi_genre_tracks_count,
+        "zero_tempo_tracks_count": zero_tempo_tracks_count,
         "remaining_missing_cells": int(cleaned_df.isna().sum().sum()),
         "remaining_duplicate_track_ids": remaining_dup_ids,
         "column_count": int(cleaned_df.shape[1]),

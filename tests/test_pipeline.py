@@ -114,6 +114,10 @@ def _make_fast_pipeline_config(tmp_path: Path) -> dict[str, Any]:
     cfg["classification"]["cv_folds"] = 3
     cfg["classification"]["threshold_grid_size"] = 19
     cfg["classification"]["permutation_importance_repeats"] = 2
+    cfg["classification"]["calibration"] = {"enabled": True, "method": "isotonic", "cv": 3}
+    cfg["classification"]["tuning"] = {"enabled": False}
+    cfg["classification"]["run_ablation_audio_only"] = True
+    cfg["classification"]["run_artist_grouped_cv"] = True
     cfg["classification"]["models"] = {
         "logistic_regression": {"max_iter": 300, "C": 1.0},
         "decision_tree": {"max_depth": 6, "min_samples_leaf": 3},

@@ -72,6 +72,8 @@ def test_remove_duplicates_keeps_highest_popularity_deterministically() -> None:
     kept_t1 = deduped.loc[deduped["track_id"] == "t1"].iloc[0]
     assert kept_t1["popularity"] == 88
     assert kept_t1["track_genre"] == "dance"
+    assert kept_t1["genre_count"] == 3
+    assert kept_t1["all_genres"] == "dance;indie;pop"
 
 
 def test_drop_missing_required_removes_missing_audio_and_metadata_without_imputation() -> None:

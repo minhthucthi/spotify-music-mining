@@ -88,6 +88,8 @@ def test_add_target_and_domain_features_creates_expected_columns_and_values() ->
     assert out.loc[0, "mood_intensity"] == pytest.approx(0.2)
     assert out.loc[0, "is_instrumental"] == 1
     assert out.loc[1, "is_instrumental"] == 0
+    assert out.loc[0, "is_zero_tempo"] == 0
+    assert "all_genres" in out.columns
 
 
 def test_assign_stratified_split_preserves_class_balance_and_reproducibility() -> None:
@@ -114,7 +116,7 @@ def test_preprocessor_fits_only_on_train_without_leakage() -> None:
 
     # Inject an unseen genre and extreme tempo only in test split
     test_indices = df.index[df["split"] == "test"]
-    df.loc[test_indices[0], "track_genre"] = "unseen_experimental_genre"
+    df.loc[test_indices[0], "all_genres"] = "pop;unseen_experimental_genre"
     df.loc[test_indices[0], "tempo"] = 280.0
 
     train_df = df.loc[df["split"] == "train"]
@@ -133,11 +135,20 @@ def test_preprocessor_fits_only_on_train_without_leakage() -> None:
     assert not np.isnan(X_train_t).any()
     assert not np.isnan(X_test_t).any()
 
-    # Confirm StandardScaler learned strictly from X_train, not combined X_train + X_test
+    # Confirm IQRClipper & StandardScaler learned strictly from X_train, not combined data
     tempo_idx = cfg["features"]["numeric_model_features"].index("tempo")
-    scaler_mean = preprocessor.named_transformers_["num"].mean_[tempo_idx]
-    assert scaler_mean == pytest.approx(float(X_train["tempo"].mean()))
+    num_pipe = preprocessor.named_transformers_["num"]
+    iqr_clipper = num_pipe.named_steps["iqr_clip"]
+    scaler_mean = num_pipe.named_steps["scaler"].mean_[tempo_idx]
+    assert tempo_idx in iqr_clipper.bounds_
+    assert iqr_clipper.bounds_[tempo_idx][1] < 280.0
     assert scaler_mean != pytest.approx(float(df["tempo"].mean()))
+
+    # Confirm MultiLabelGenreEncoder ignores unknown tokens and L1-normalizes known multi-genres
+    genre_enc = preprocessor.named_transformers_["genre"]
+    vec = genre_enc.transform(pd.DataFrame({"all_genres": ["pop;rock", "pop;unseen_genre"]}))
+    assert vec[0].sum() == pytest.approx(1.0)
+    assert vec[1].sum() == pytest.approx(1.0)
 
 
 def test_get_feature_matrix_rejects_leakage_columns() -> None:

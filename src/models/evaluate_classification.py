@@ -1,4 +1,4 @@
-"""Classification evaluation metrics, threshold tuning, feature importance, and plots."""
+"""Classification evaluation metrics, calibration diagnostics, feature importance, and plots."""
 
 import json
 import sys
@@ -14,10 +14,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from sklearn.calibration import calibration_curve
 from sklearn.inspection import permutation_importance
 from sklearn.metrics import (
     accuracy_score,
     average_precision_score,
+    brier_score_loss,
     confusion_matrix,
     f1_score,
     precision_recall_curve,
@@ -34,9 +36,9 @@ def compute_binary_metrics(
     y_prob: np.ndarray,
     threshold: float = 0.5,
 ) -> dict[str, Any]:
-    """Compute binary classification metrics and confusion matrix at a probability threshold."""
+    """Compute binary classification metrics, Brier score, and confusion matrix."""
     y_true_arr = np.asarray(y_true, dtype=int)
-    y_prob_arr = np.asarray(y_prob, dtype=float)
+    y_prob_arr = np.clip(np.asarray(y_prob, dtype=float), 0.0, 1.0)
     y_pred = (y_prob_arr >= threshold).astype(int)
 
     tn, fp, fn, tp = confusion_matrix(y_true_arr, y_pred, labels=[0, 1]).ravel()
@@ -54,11 +56,75 @@ def compute_binary_metrics(
         "pr_auc": round(float(average_precision_score(y_true_arr, y_prob_arr)), 4)
         if has_both_classes
         else None,
+        "brier_score": round(float(brier_score_loss(y_true_arr, y_prob_arr)), 4),
         "confusion_matrix": {
             "tn": int(tn),
             "fp": int(fp),
             "fn": int(fn),
             "tp": int(tp),
+        },
+    }
+
+
+def compute_expected_calibration_error(
+    y_true: np.ndarray | pd.Series,
+    y_prob: np.ndarray,
+    n_bins: int = 10,
+) -> float:
+    """Compute Expected Calibration Error (ECE) over uniform probability bins."""
+    y_true_arr = np.asarray(y_true, dtype=float)
+    y_prob_arr = np.clip(np.asarray(y_prob, dtype=float), 0.0, 1.0)
+    if len(y_true_arr) == 0:
+        return 0.0
+
+    bin_edges = np.linspace(0.0, 1.0, n_bins + 1)
+    ece = 0.0
+    total = float(len(y_true_arr))
+    for i in range(n_bins):
+        low, high = bin_edges[i], bin_edges[i + 1]
+        if i == n_bins - 1:
+            mask = (y_prob_arr >= low) & (y_prob_arr <= high)
+        else:
+            mask = (y_prob_arr >= low) & (y_prob_arr < high)
+        count = int(mask.sum())
+        if count == 0:
+            continue
+        acc = float(y_true_arr[mask].mean())
+        conf = float(y_prob_arr[mask].mean())
+        ece += (count / total) * abs(acc - conf)
+    return round(float(ece), 4)
+
+
+def compute_calibration_diagnostics(
+    y_true: np.ndarray | pd.Series,
+    raw_probs: np.ndarray,
+    calibrated_probs: np.ndarray,
+    n_bins: int = 10,
+) -> dict[str, Any]:
+    """Compute Brier Score, ECE, and reliability curve coordinates for raw vs calibrated probs."""
+    y_arr = np.asarray(y_true, dtype=int)
+    raw_arr = np.clip(np.asarray(raw_probs, dtype=float), 0.0, 1.0)
+    cal_arr = np.clip(np.asarray(calibrated_probs, dtype=float), 0.0, 1.0)
+
+    raw_frac_pos, raw_mean_pred = calibration_curve(y_arr, raw_arr, n_bins=n_bins, strategy="quantile")
+    cal_frac_pos, cal_mean_pred = calibration_curve(y_arr, cal_arr, n_bins=n_bins, strategy="quantile")
+
+    return {
+        "n_bins": int(n_bins),
+        "raw_brier_score": round(float(brier_score_loss(y_arr, raw_arr)), 4),
+        "calibrated_brier_score": round(float(brier_score_loss(y_arr, cal_arr)), 4),
+        "raw_ece": compute_expected_calibration_error(y_arr, raw_arr, n_bins=n_bins),
+        "calibrated_ece": compute_expected_calibration_error(y_arr, cal_arr, n_bins=n_bins),
+        "raw_mean_predicted_prob": round(float(raw_arr.mean()), 4),
+        "calibrated_mean_predicted_prob": round(float(cal_arr.mean()), 4),
+        "actual_positive_rate": round(float(y_arr.mean()), 4),
+        "raw_curve": {
+            "mean_predicted": [round(float(v), 4) for v in raw_mean_pred],
+            "fraction_of_positives": [round(float(v), 4) for v in raw_frac_pos],
+        },
+        "calibrated_curve": {
+            "mean_predicted": [round(float(v), 4) for v in cal_mean_pred],
+            "fraction_of_positives": [round(float(v), 4) for v in cal_frac_pos],
         },
     }
 
@@ -90,7 +156,7 @@ def find_best_f1_threshold(
 
 
 def compute_feature_importance(
-    pipeline: Pipeline,
+    pipeline: Any,
     X_test: pd.DataFrame,
     y_test: pd.Series,
     random_state: int = 42,
@@ -122,8 +188,9 @@ def compute_feature_importance(
     perm_items.sort(key=lambda item: item["importance_mean"], reverse=True)
 
     native_items: list[dict[str, Any]] | None = None
-    clf = pipeline.named_steps.get("classifier")
-    preprocessor = pipeline.named_steps.get("preprocessor")
+    named_steps = getattr(pipeline, "named_steps", None)
+    clf = named_steps.get("classifier") if isinstance(named_steps, dict) else None
+    preprocessor = named_steps.get("preprocessor") if isinstance(named_steps, dict) else None
     if clf is not None and preprocessor is not None:
         feature_names = [str(name) for name in preprocessor.get_feature_names_out()]
         if hasattr(clf, "feature_importances_"):
@@ -158,8 +225,11 @@ def generate_classification_figures(
     importance_summary: dict[str, Any],
     figures_dir: Path,
     dpi: int = 150,
+    best_model_display_probs: np.ndarray | None = None,
+    calibration_diagnostics: dict[str, Any] | None = None,
+    raw_best_test_probs: np.ndarray | None = None,
 ) -> list[Path]:
-    """Generate and save 4 academic-English classification diagnostic figures."""
+    """Generate and save academic-English classification diagnostic figures."""
     out_dir = Path(figures_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     sns.set_theme(style="whitegrid", context="notebook")
@@ -264,9 +334,14 @@ def generate_classification_figures(
     saved_paths.append(p2)
 
     # 3. Confusion Matrix Comparison for Best Model (0.50 vs OOF-tuned threshold)
-    best_probs = test_probs_by_model[best_model_name]
+    best_probs = (
+        best_model_display_probs
+        if best_model_display_probs is not None
+        else test_probs_by_model[best_model_name]
+    )
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.8))
     best_display = best_model_name.replace("_", " ").title()
+    cal_suffix = " (Calibrated)" if best_model_display_probs is not None else ""
 
     for ax, thresh, subtitle in [
         (axes[0], 0.5, "Default Threshold = 0.50"),
@@ -289,7 +364,7 @@ def generate_classification_figures(
             yticklabels=["Actual Not Hit", "Actual Hit"],
             ax=ax,
         )
-        ax.set_title(f"{best_display}\n{subtitle}", fontweight="bold", fontsize=10.5)
+        ax.set_title(f"{best_display}{cal_suffix}\n{subtitle}", fontweight="bold", fontsize=10.5)
 
     plt.tight_layout()
     p3 = out_dir / "classification_confusion_matrix.png"
@@ -345,6 +420,76 @@ def generate_classification_figures(
     fig.savefig(p4, dpi=dpi, bbox_inches="tight")
     plt.close(fig)
     saved_paths.append(p4)
+
+    # 5. Optional Probability Calibration Curve (Raw Balanced vs Calibrated)
+    if (
+        calibration_diagnostics is not None
+        and raw_best_test_probs is not None
+        and best_model_display_probs is not None
+    ):
+        fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.2))
+        raw_curve = calibration_diagnostics["raw_curve"]
+        cal_curve = calibration_diagnostics["calibrated_curve"]
+
+        axes[0].plot([0, 1], [0, 1], linestyle="--", color="#94a3b8", label="Perfectly calibrated")
+        axes[0].plot(
+            raw_curve["mean_predicted"],
+            raw_curve["fraction_of_positives"],
+            marker="o",
+            linewidth=2.0,
+            color="#d97706",
+            label=(
+                f"Uncalibrated (Brier={calibration_diagnostics['raw_brier_score']:.4f}, "
+                f"ECE={calibration_diagnostics['raw_ece']:.4f})"
+            ),
+        )
+        axes[0].plot(
+            cal_curve["mean_predicted"],
+            cal_curve["fraction_of_positives"],
+            marker="s",
+            linewidth=2.0,
+            color="#15803d",
+            label=(
+                f"Calibrated (Brier={calibration_diagnostics['calibrated_brier_score']:.4f}, "
+                f"ECE={calibration_diagnostics['calibrated_ece']:.4f})"
+            ),
+        )
+        axes[0].set_title(f"Reliability Curve ({best_display})", fontweight="bold")
+        axes[0].set_xlabel("Mean Predicted Probability")
+        axes[0].set_ylabel("Observed Hit Fraction")
+        axes[0].legend(loc="upper left", fontsize=8.5)
+
+        axes[1].hist(
+            raw_best_test_probs,
+            bins=25,
+            alpha=0.55,
+            color="#d97706",
+            label=f"Uncalibrated (mean={calibration_diagnostics['raw_mean_predicted_prob']:.3f})",
+        )
+        axes[1].hist(
+            best_model_display_probs,
+            bins=25,
+            alpha=0.65,
+            color="#15803d",
+            label=f"Calibrated (mean={calibration_diagnostics['calibrated_mean_predicted_prob']:.3f})",
+        )
+        axes[1].axvline(
+            calibration_diagnostics["actual_positive_rate"],
+            linestyle="--",
+            color="#1e293b",
+            linewidth=1.5,
+            label=f"Actual Hit Rate ({calibration_diagnostics['actual_positive_rate']:.3f})",
+        )
+        axes[1].set_title("Predicted Probability Distribution (Hold-out Test)", fontweight="bold")
+        axes[1].set_xlabel("Predicted Hit Probability")
+        axes[1].set_ylabel("Track Count")
+        axes[1].legend(loc="upper right", fontsize=8.5)
+
+        plt.tight_layout()
+        p5 = out_dir / "classification_calibration_curve.png"
+        fig.savefig(p5, dpi=dpi, bbox_inches="tight")
+        plt.close(fig)
+        saved_paths.append(p5)
 
     return saved_paths
 

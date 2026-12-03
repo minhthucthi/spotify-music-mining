@@ -1,9 +1,12 @@
 """Smoke tests for Stage 1 project setup, configuration, and logging."""
 
 import logging
+import os
 from pathlib import Path
 
-from src.config import PROJECT_ROOT, load_config, resolve_path
+import pytest
+
+from src.config import PROJECT_ROOT, load_config, load_environment, resolve_path
 from src.utils.logger import get_logger
 
 
@@ -47,3 +50,17 @@ def test_get_logger_configured() -> None:
     # Calling get_logger again with the same name must not duplicate handlers
     same_logger = get_logger("test_setup_logger")
     assert len(same_logger.handlers) == 1
+
+
+def test_load_environment_reads_dotenv_without_overriding_existing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text("TEST_SPOTIFY_KEY=from_dotenv\nTEST_EXISTING_KEY=overwritten\n", encoding="utf-8")
+    monkeypatch.delenv("TEST_SPOTIFY_KEY", raising=False)
+    monkeypatch.setenv("TEST_EXISTING_KEY", "original")
+
+    loaded = load_environment(env_file, override=False)
+    assert loaded is True
+    assert os.environ.get("TEST_SPOTIFY_KEY") == "from_dotenv"
+    assert os.environ.get("TEST_EXISTING_KEY") == "original"

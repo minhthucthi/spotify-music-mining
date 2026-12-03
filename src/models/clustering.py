@@ -30,6 +30,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from src.config import load_config, resolve_path
+from src.features.build_features import IQRClipper
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -94,6 +95,20 @@ def evaluate_kmeans_range(
         eligible = k_records
 
     selected = max(eligible, key=lambda rec: rec["silhouette"])
+    higher_k_candidates = [rec for rec in k_records if rec["k"] > sel_high and rec["silhouette"] > selected["silhouette"]]
+    if higher_k_candidates:
+        best_higher = max(higher_k_candidates, key=lambda rec: rec["silhouette"])
+        selection_rationale = (
+            f"Selected K={selected['k']} as optimal within interpretable bounds [{sel_low}..{sel_high}] "
+            f"(Silhouette={selected['silhouette']:.4f}, DB={selected['davies_bouldin']:.4f}); "
+            f"K={best_higher['k']} shows slightly higher Silhouette ({best_higher['silhouette']:.4f}) "
+            "but adds cluster fragmentation with marginal gain."
+        )
+    else:
+        selection_rationale = (
+            f"Selected K={selected['k']} maximizing Silhouette ({selected['silhouette']:.4f}) "
+            f"within interpretable bounds [{sel_low}..{sel_high}]."
+        )
 
     return {
         "k_min": int(k_min),
@@ -104,6 +119,7 @@ def evaluate_kmeans_range(
         "global_best_silhouette": float(global_best["silhouette"]),
         "selected_k": int(selected["k"]),
         "selected_k_metrics": selected,
+        "selection_rationale": selection_rationale,
         "k_evaluations": k_records,
     }
 
@@ -112,10 +128,21 @@ def build_clustering_pipeline(
     n_clusters: int,
     n_init: int = 10,
     random_state: int = 42,
+    clip_columns: list[str] | None = None,
+    iqr_multiplier: float = 1.5,
 ) -> Pipeline:
-    """Build a reusable StandardScaler + KMeans pipeline for clustering new tracks."""
+    """Build a reusable IQRClipper + StandardScaler + KMeans pipeline for clustering new tracks."""
+    clip_cols = clip_columns if clip_columns is not None else ["loudness", "tempo"]
     return Pipeline(
         steps=[
+            (
+                "iqr_clip",
+                IQRClipper(
+                    clip_columns=clip_cols,
+                    multiplier=iqr_multiplier,
+                    zero_as_missing_columns=("tempo",),
+                ),
+            ),
             ("scaler", StandardScaler()),
             ("kmeans", KMeans(n_clusters=n_clusters, n_init=n_init, random_state=random_state)),
         ]
@@ -151,7 +178,12 @@ def compare_clustering_algorithms(
     else:
         sample_df = df.copy()
 
-    X_sample = StandardScaler().fit_transform(sample_df[feature_cols].to_numpy(dtype=float))
+    X_sample_clipped = IQRClipper(
+        clip_columns=[c for c in ("loudness", "tempo") if c in feature_cols],
+        multiplier=1.5,
+        zero_as_missing_columns=("tempo",),
+    ).fit_transform(sample_df[feature_cols])
+    X_sample = StandardScaler().fit_transform(X_sample_clipped)
 
     km = KMeans(n_clusters=n_clusters, n_init=n_init, random_state=random_state)
     km_labels = km.fit_predict(X_sample)
@@ -488,8 +520,17 @@ def run_clustering_pipeline(
     target_col = str(clf_cfg.get("target_col", "is_hit"))
     dpi = int(eda_cfg.get("figure_dpi", 150))
 
+    cleaning_cfg = cfg.get("cleaning", {})
+    clip_cols = [c for c in cleaning_cfg.get("iqr_clip_columns", ["loudness", "tempo"]) if c in feature_cols]
+    iqr_mult = float(cleaning_cfg.get("iqr_multiplier", 1.5))
+
+    clipper = IQRClipper(
+        clip_columns=clip_cols,
+        multiplier=iqr_mult,
+        zero_as_missing_columns=("tempo",),
+    )
     scaler = StandardScaler()
-    X_scaled = scaler.fit_transform(df[feature_cols].to_numpy(dtype=float))
+    X_scaled = scaler.fit_transform(clipper.fit_transform(df[feature_cols]))
 
     logger.info("Evaluating K-Means across K=%d..%d...", k_min, k_max)
     k_eval = evaluate_kmeans_range(
@@ -516,6 +557,8 @@ def run_clustering_pipeline(
         n_clusters=selected_k,
         n_init=n_init,
         random_state=random_state,
+        clip_columns=clip_cols,
+        iqr_multiplier=iqr_mult,
     )
     cluster_labels = cluster_pipe.fit_predict(df[feature_cols])
 
