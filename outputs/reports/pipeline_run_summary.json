@@ -1,21 +1,88 @@
 {
-  "requested_stage": "dashboard_data",
+  "requested_stage": "all",
   "executed_stages": [
+    "ingest",
+    "clean",
+    "eda",
+    "features",
+    "classify",
+    "cluster",
+    "rules",
     "dashboard_data"
   ],
-  "total_duration_sec": 2.32,
+  "total_duration_sec": 240.01,
   "stages": {
+    "ingest": {
+      "status": "completed",
+      "duration_sec": 0.17,
+      "details": {
+        "row_count": 114000,
+        "schema_valid": true
+      }
+    },
+    "clean": {
+      "status": "completed",
+      "duration_sec": 2.12,
+      "details": {
+        "rows_before": 114000,
+        "rows_after": 89725,
+        "retention_rate_pct": 78.71
+      }
+    },
+    "eda": {
+      "status": "completed",
+      "duration_sec": 7.42,
+      "details": {
+        "row_count": 89725,
+        "generated_figures": 5
+      }
+    },
+    "features": {
+      "status": "completed",
+      "duration_sec": 1.33,
+      "details": {
+        "train_rows": 71780,
+        "test_rows": 17945,
+        "transformed_feature_count": 149
+      }
+    },
+    "classify": {
+      "status": "completed",
+      "duration_sec": 194.81,
+      "details": {
+        "best_model_name": "hist_gradient_boosting",
+        "best_model_threshold": 0.285,
+        "test_pr_auc": 0.5238,
+        "test_f1": 0.5109
+      }
+    },
+    "cluster": {
+      "status": "completed",
+      "duration_sec": 25.49,
+      "details": {
+        "selected_k": 6,
+        "silhouette": 0.185
+      }
+    },
+    "rules": {
+      "status": "completed",
+      "duration_sec": 7.73,
+      "details": {
+        "general_rule_count": 5338,
+        "hit_rule_count": 96
+      }
+    },
     "dashboard_data": {
       "status": "completed",
-      "duration_sec": 2.32,
+      "duration_sec": 0.96,
       "details": {
         "output_path": "spotify_dashboard_data.csv",
         "row_count": 89725,
-        "column_count": 36,
+        "column_count": 39,
         "pca_explained_variance_pct": {
-          "pca_1": 32.0,
-          "pca_2": 16.04,
-          "total_2d": 48.04
+          "pca_1": 31.93,
+          "pca_2": 16.12,
+          "total_2d": 48.05
         },
         "missing_core_cells": 0,
         "prediction_sources": {

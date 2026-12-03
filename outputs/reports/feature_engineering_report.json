@@ -1,6 +1,6 @@
 {
   "row_count": 89725,
-  "column_count": 28,
+  "column_count": 31,
   "target": {
     "target_col": "is_hit",
     "hit_popularity_threshold": 60,
@@ -46,29 +46,32 @@
       "mode",
       "explicit",
       "is_collab",
-      "is_instrumental"
+      "is_instrumental",
+      "is_zero_tempo"
     ],
     "categorical_model_features": [
       "key",
-      "time_signature",
-      "track_genre"
+      "time_signature"
     ],
+    "multilabel_genre_feature": "all_genres",
+    "normalize_multilabel_genre": true,
     "engineered_features": [
       "artist_count",
       "is_collab",
       "energy_danceability",
       "mood_intensity",
-      "is_instrumental"
+      "is_instrumental",
+      "is_zero_tempo"
     ],
-    "raw_input_feature_count": 20,
-    "transformed_feature_count": 147,
+    "raw_input_feature_count": 21,
+    "transformed_feature_count": 149,
     "train_matrix_shape": [
       71780,
-      147
+      149
     ],
     "test_matrix_shape": [
       17945,
-      147
+      149
     ],
     "nan_after_transform_train": 0,
     "nan_after_transform_test": 0

@@ -2,7 +2,7 @@
 
 Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự chuẩn của một dự án khai phá dữ liệu hoàn chỉnh (CRISP-DM), từ khởi tạo hạ tầng đến điều phối pipeline đầu cuối.
 
-**Tiến độ hiện tại:** Hoàn thành 9/10 task (Task 1 đến Task 9); đã hiện thực Task 10 (chờ xác nhận commit).
+**Tiến độ hiện tại:** Hoàn thành 10/10 task cốt lõi và Task 11 (nâng cấp chất lượng học thuật, hiệu chuẩn mô hình, Dashboard, notebook & kiểm thử).
 
 ---
 
@@ -217,7 +217,7 @@ Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự 
 - **Trạng thái:** Đã hoàn thành
 - **Mục tiêu:** Xây dựng ứng dụng web dashboard đa trang bằng Streamlit để trực quan hóa toàn bộ kết quả khai phá dữ liệu (EDA, Classification, Clustering, Association Rules) và tích hợp công cụ dự đoán bài hát Hit tương tác theo thời gian thực từ mô hình đã huấn luyện.
 - **Công việc chi tiết:**
-  - [x] Thiết kế bố cục đa trang chuẩn Streamlit 1.67 (`st.navigation` trên thanh top) tại `app/streamlit_app.py` và 4 trang trong `app/app_pages/`, cấu hình giao diện Sáng với màu nhấn `#1DB954` tại `.streamlit/config.toml` và tách logic + cache (`@st.cache_data`, `@st.cache_resource`) trong `app/dashboard_logic.py`.
+  - [x] Thiết kế bố cục đa trang chuẩn Streamlit (`>=1.57.0`, `st.navigation` trên thanh top) tại `app/streamlit_app.py` và 4 trang trong `app/app_pages/`, cấu hình giao diện Sáng với màu nhấn `#1DB954` tại `.streamlit/config.toml` và tách logic + cache (`@st.cache_data`, `@st.cache_resource`) trong `app/dashboard_logic.py`.
   - [x] Trang Tổng quan & EDA (`01_overview_eda.py`): KPI tổng quan, bộ lọc thể loại/cụm/explicit/popularity, biểu đồ Altair tương tác, bảng kiểm định Mann-Whitney U và ảnh hưởng nhóm `popularity == 0`.
   - [x] Trang Đánh giá Classification (`02_classification.py`): bảng & biểu đồ so sánh 4 mô hình qua 5-Fold CV & Hold-out Test, thanh trượt tinh chỉnh ngưỡng quyết định cập nhật Confusion Matrix theo thời gian thực, Permutation Feature Importance và đường cong ROC/PR.
   - [x] Trang Dự đoán bài hát Hit tương tác (`03_hit_predictor.py`): nạp nhanh từ bài hát thật mẫu hoặc tự chỉnh thông số, gọi trực tiếp `hit_classifier.joblib` và `cluster_model.joblib` trả về xác suất Hit, cụm âm nhạc, đối chiếu trung bình cụm và Top 5 bài hát thật gần giống nhất.
@@ -230,4 +230,19 @@ Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự 
   - `tests/test_dashboard.py`
   - `requirements.txt`, `README.md`
 - **Tiêu chí hoàn thành:** Ứng dụng khởi chạy ổn định bằng `streamlit run app/streamlit_app.py`, hiển thị đầy đủ dữ liệu thật của cả 3 bài toán, dự đoán Hit tương tác hoạt động chính xác với `hit_classifier.joblib`, kiểm thử đạt 100%.
-- **Thông điệp commit đề xuất:** `feat(dashboard): build interactive Streamlit dashboard and hit predictor`
+- **Commit đã thực hiện:**
+  - `9ac6941 feat(dashboard): build interactive Streamlit dashboard and hit predictor`
+
+---
+
+## Task 11: Nâng cấp chất lượng học thuật, tối ưu Dashboard, Notebook và Kiểm thử
+
+- **Trạng thái:** Đã hoàn thành
+- **Mục tiêu:** Khắc phục các điểm hạn chế về phương pháp luận (thiên lệch khử trùng lặp thể loại A-Z, rò rỉ nhẹ IQR, xác suất chưa hiệu chuẩn), bổ sung kiểm định đối chứng (Ablation Audio-Only & Artist-Grouped CV), tối ưu UX/cache cho Dashboard và thực thi lưu sẵn output cho cả 2 notebook.
+- **Công việc chi tiết:**
+  - [x] Bảo toàn toàn bộ **114 thể loại đa nhãn** vào cột `all_genres` (kèm `genre_count`) trước khi khử trùng lặp `track_id` tại `src/data/clean.py`, thêm báo cáo phân tích mất mát A-Z trong `src/eda/analyze.py`, và mã hóa bằng `MultiLabelGenreEncoder` chuẩn hóa L1 trong `src/features/build_features.py`.
+  - [x] Chuyển cắt ngoại lệ IQR sang transformer `IQRClipper` chỉ `fit` trên tập Train trong Pipeline (xử lý riêng `tempo == 0` với cờ `is_zero_tempo`) và áp dụng đồng bộ cho Classification, Clustering, PCA và suy luận bài hát mới.
+  - [x] Nâng cấp `src/models/train_classification.py` và `src/models/evaluate_classification.py`: tinh chỉnh siêu tham số `HistGradientBoostingClassifier`, hiệu chuẩn xác suất bằng `CalibratedClassifierCV(method="isotonic", cv=5)` (giảm Brier Score `0.1267 -> 0.0703`, ECE `0.1741 -> 0.0034`), thêm biểu đồ `classification_calibration_curve.png`, kiểm định **Ablation Audio-Only** và **Artist-Grouped CV (`StratifiedGroupKFold`)**.
+  - [x] Bổ sung lập luận chọn `K = 6` vs `K = 7` trong `src/models/clustering.py` và thêm `macro_genre` vào `src/models/association_rules.py` (nâng Lift tối đa nhánh Hit lên `2.06`, Hit rate `22.56%`).
+  - [x] Nâng cấp Streamlit Dashboard (`app/`): cache ma trận chuẩn hóa tìm bài hát tương tự, loại bỏ các hằng số hardcode, hỗ trợ đa thể loại và `key = -1..11` ở Hit Predictor, tách 2 trục Y độc lập cho biểu đồ đánh giá K, dải slider `Min Lift` động theo nhánh luật, hiển thị khối Calibration/Ablation/Grouped CV và cảnh báo thân thiện khi thiếu artifact.
+  - [x] Nạp `.env` tự động qua `load_environment()` trong `src/config.py`, bổ sung `scipy` vào `requirements.txt`, thêm test tổng hợp không bị `skip` cho `tests/test_dashboard.py` (đạt 50/50 test), và thực thi lưu đầy đủ output cho `notebooks/01_eda.ipynb` và `notebooks/02_final_report.ipynb`.

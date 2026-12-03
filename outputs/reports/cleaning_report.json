@@ -9,24 +9,22 @@
   "range_violations_removed": {
     "duration_ms": 15
   },
-  "outliers_capped": {
-    "loudness": {
-      "lower_bound": -18.1405,
-      "upper_bound": 2.7115,
-      "capped_count": 5025
-    },
-    "tempo": {
-      "lower_bound": 38.0445,
-      "upper_bound": 201.2965,
-      "capped_count": 512
-    }
-  },
+  "iqr_clip_applied_in_cleaning": false,
+  "iqr_clip_deferred_to_model_pipeline": [
+    "loudness",
+    "tempo"
+  ],
+  "outliers_capped": {},
   "protected_skewed_features": [
     "instrumentalness",
     "speechiness",
     "liveness"
   ],
+  "unique_primary_genres": 113,
+  "unique_all_genres": 114,
+  "multi_genre_tracks_count": 16299,
+  "zero_tempo_tracks_count": 155,
   "remaining_missing_cells": 0,
   "remaining_duplicate_track_ids": 0,
-  "column_count": 21
+  "column_count": 23
 }
