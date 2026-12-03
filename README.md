@@ -62,6 +62,17 @@ Dự án khai phá dữ liệu âm nhạc Spotify sử dụng các thuật toán
 
 ```text
 spotify-music-mining/
+├── .streamlit/
+│   └── config.toml
+├── app/
+│   ├── __init__.py
+│   ├── dashboard_logic.py
+│   ├── streamlit_app.py
+│   └── app_pages/
+│       ├── 01_overview_eda.py
+│       ├── 02_classification.py
+│       ├── 03_hit_predictor.py
+│       └── 04_clustering_rules.py
 ├── config/
 │   └── config.yaml
 ├── data/
@@ -109,7 +120,8 @@ spotify-music-mining/
 │   ├── test_classification.py
 │   ├── test_clustering.py
 │   ├── test_association_rules.py
-│   └── test_pipeline.py
+│   ├── test_pipeline.py
+│   └── test_dashboard.py
 ├── .env.example
 ├── .gitignore
 ├── pyproject.toml
@@ -171,6 +183,6 @@ streamlit run app/streamlit_app.py
 | `pyyaml` | >=6.0 | Đọc cấu hình YAML |
 | `matplotlib` | >=3.7.0 | Vẽ biểu đồ tĩnh |
 | `seaborn` | >=0.12.0 | Trực quan hóa thống kê |
-| `plotly` | >=5.18.0 | Biểu đồ tương tác trên dashboard |
+| `altair` | >=5.0.0 | Biểu đồ tương tác trên dashboard |
 | `streamlit` | >=1.57.0 | Xây dựng ứng dụng web dashboard |
 | `pytest` | >=7.4.0 | Kiểm thử tự động |

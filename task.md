@@ -2,7 +2,7 @@
 
 Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự chuẩn của một dự án khai phá dữ liệu hoàn chỉnh (CRISP-DM), từ khởi tạo hạ tầng đến điều phối pipeline đầu cuối.
 
-**Tiến độ hiện tại:** Hoàn thành 9/10 task (Task 1 đến Task 9). Task 10 đang ở trạng thái chờ triển khai.
+**Tiến độ hiện tại:** Hoàn thành 9/10 task (Task 1 đến Task 9); đã hiện thực Task 10 (chờ xác nhận commit).
 
 ---
 
@@ -214,18 +214,19 @@ Tệp này ghi chi tiết các công việc sẽ hiện thực theo trình tự 
 
 ## Task 10: Xây dựng ứng dụng Dashboard tương tác bằng Streamlit
 
-- **Trạng thái:** Chưa thực hiện
+- **Trạng thái:** Đã hoàn thành
 - **Mục tiêu:** Xây dựng ứng dụng web dashboard đa trang bằng Streamlit để trực quan hóa toàn bộ kết quả khai phá dữ liệu (EDA, Classification, Clustering, Association Rules) và tích hợp công cụ dự đoán bài hát Hit tương tác theo thời gian thực từ mô hình đã huấn luyện.
 - **Công việc chi tiết:**
-  - [ ] Thiết kế bố cục đa trang tại `app/streamlit_app.py` (kèm cấu hình giao diện `.streamlit/config.toml` và cache dữ liệu/mô hình bằng `@st.cache_data`, `@st.cache_resource`).
-  - [ ] Trang Tổng quan & EDA: hiển thị KPI tổng quan kho nhạc, biểu đồ phân bố `popularity`, nhóm `popularity == 0`, tương quan và bộ lọc động theo thể loại (`track_genre`) và `explicit`.
-  - [ ] Trang Đánh giá Classification: bảng so sánh 4 mô hình qua 5-Fold CV & Hold-out Test, đường cong ROC/PR, Confusion Matrix động theo ngưỡng xác suất và biểu đồ Permutation Feature Importance.
-  - [ ] Trang Dự đoán bài hát Hit tương tác (Hit Predictor): biểu mẫu nhập/chỉnh đặc trưng âm học (`danceability`, `energy`, `loudness`, `instrumentalness`, `duration_min`, `track_genre`, `artist_count`, ...) nạp trực tiếp `outputs/models/hit_classifier.joblib` để trả về xác suất Hit và nhãn dự đoán tức thì.
-  - [ ] Trang Clustering & Association Rules: khám phá hồ sơ từng cụm nhạc (PCA 2D, Radar chart, tỷ lệ Hit theo cụm) và bộ lọc luật kết hợp FP-Growth theo `min_support`, `min_confidence`, `min_lift` và vế phải `is_hit=Hit`.
-  - [ ] Viết kiểm thử logic nạp dữ liệu và suy luận cho dashboard (`tests/test_dashboard.py`) và bổ sung hướng dẫn chạy `streamlit run app/streamlit_app.py` vào `README.md`.
+  - [x] Thiết kế bố cục đa trang chuẩn Streamlit 1.67 (`st.navigation` trên thanh top) tại `app/streamlit_app.py` và 4 trang trong `app/app_pages/`, cấu hình giao diện Sáng với màu nhấn `#1DB954` tại `.streamlit/config.toml` và tách logic + cache (`@st.cache_data`, `@st.cache_resource`) trong `app/dashboard_logic.py`.
+  - [x] Trang Tổng quan & EDA (`01_overview_eda.py`): KPI tổng quan, bộ lọc thể loại/cụm/explicit/popularity, biểu đồ Altair tương tác, bảng kiểm định Mann-Whitney U và ảnh hưởng nhóm `popularity == 0`.
+  - [x] Trang Đánh giá Classification (`02_classification.py`): bảng & biểu đồ so sánh 4 mô hình qua 5-Fold CV & Hold-out Test, thanh trượt tinh chỉnh ngưỡng quyết định cập nhật Confusion Matrix theo thời gian thực, Permutation Feature Importance và đường cong ROC/PR.
+  - [x] Trang Dự đoán bài hát Hit tương tác (`03_hit_predictor.py`): nạp nhanh từ bài hát thật mẫu hoặc tự chỉnh thông số, gọi trực tiếp `hit_classifier.joblib` và `cluster_model.joblib` trả về xác suất Hit, cụm âm nhạc, đối chiếu trung bình cụm và Top 5 bài hát thật gần giống nhất.
+  - [x] Trang Clustering & Association Rules (`04_clustering_rules.py`): biểu đồ PCA 2D tương tác bằng Altair từ `pca_1`, `pca_2`, so sánh 3 thuật toán phân cụm, bảng hồ sơ 6 cụm, Radar chart và bộ lọc động cho cả 2 nhánh luật FP-Growth.
+  - [x] Viết kiểm thử logic thuần và kiểm thử giao diện không trình duyệt bằng `st.testing.v1.AppTest` (`tests/test_dashboard.py`), cập nhật `requirements.txt` và `README.md`.
 - **Tệp liên quan:**
-  - `app/streamlit_app.py`
   - `.streamlit/config.toml`
+  - `app/__init__.py`, `app/dashboard_logic.py`, `app/streamlit_app.py`
+  - `app/app_pages/01_overview_eda.py`, `app/app_pages/02_classification.py`, `app/app_pages/03_hit_predictor.py`, `app/app_pages/04_clustering_rules.py`
   - `tests/test_dashboard.py`
   - `requirements.txt`, `README.md`
 - **Tiêu chí hoàn thành:** Ứng dụng khởi chạy ổn định bằng `streamlit run app/streamlit_app.py`, hiển thị đầy đủ dữ liệu thật của cả 3 bài toán, dự đoán Hit tương tác hoạt động chính xác với `hit_classifier.joblib`, kiểm thử đạt 100%.
