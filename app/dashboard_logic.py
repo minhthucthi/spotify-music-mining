@@ -335,6 +335,32 @@ def compute_threshold_metrics(
     )
 
 
+def format_p_value(value: Any) -> str:
+    """Format statistical p-values cleanly using scientific notation for very small values."""
+    if value is None or pd.isna(value):
+        return "n/a"
+    p = float(value)
+    if p == 0.0:
+        return "< 1e-300"
+    if p < 1e-4:
+        return f"{p:.2e}"
+    return f"{p:.4f}"
+
+
+def format_significance_level(value: Any) -> str:
+    """Map a p-value to a compact statistical significance label."""
+    if value is None or pd.isna(value):
+        return "n/a"
+    p = float(value)
+    if p < 0.001:
+        return "p < 0.001"
+    if p < 0.01:
+        return "p < 0.01"
+    if p < 0.05:
+        return "p < 0.05"
+    return "ns"
+
+
 def filter_association_rules(
     rules_df: pd.DataFrame,
     min_support: float = 0.0,

@@ -18,6 +18,8 @@ from app.dashboard_logic import (
     compute_threshold_metrics,
     filter_association_rules,
     find_similar_tracks,
+    format_p_value,
+    format_significance_level,
     get_sample_track_presets,
     get_standardized_catalog_matrix,
     predict_hit_and_cluster,
@@ -124,6 +126,20 @@ def test_filter_association_rules_by_metrics_and_keyword() -> None:
     )
     assert len(res) == 1
     assert "is_collab=Yes" in res.loc[0, "antecedents"]
+
+
+def test_format_p_value_and_significance_level() -> None:
+    assert format_p_value(5.164019838488347e-156) == "5.16e-156"
+    assert format_p_value(9.287326224763821e-05) == "9.29e-05"
+    assert format_p_value(0.02737) == "0.0274"
+    assert format_p_value(0.14528) == "0.1453"
+    assert format_p_value(0.0) == "< 1e-300"
+    assert format_p_value(None) == "n/a"
+
+    assert format_significance_level(1e-10) == "p < 0.001"
+    assert format_significance_level(0.005) == "p < 0.01"
+    assert format_significance_level(0.03) == "p < 0.05"
+    assert format_significance_level(0.145) == "ns"
 
 
 def test_synthetic_models_live_inference_and_cached_similar_tracks(tmp_path: Path) -> None:

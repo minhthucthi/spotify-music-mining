@@ -6,6 +6,8 @@ import streamlit as st
 
 from app.dashboard_logic import (
     ensure_artifacts_or_stop,
+    format_p_value,
+    format_significance_level,
     load_all_reports,
     load_app_config,
     load_dashboard_dataframe,
@@ -166,10 +168,21 @@ with col_mw:
         mw_df = mw_df.rename(columns={"index": "feature"})
         mw_df["abs_effect"] = mw_df["rank_biserial_corr"].abs()
         mw_df = mw_df.sort_values("abs_effect", ascending=False).drop(columns=["abs_effect"])
+        mw_display = mw_df[["feature", "hit_mean", "not_hit_mean", "rank_biserial_corr"]].copy()
+        mw_display["p_value"] = mw_df["p_value"].map(format_p_value)
+        mw_display["significance"] = mw_df["p_value"].map(format_significance_level)
         st.dataframe(
-            mw_df[["feature", "hit_mean", "not_hit_mean", "rank_biserial_corr", "p_value"]],
+            mw_display,
             hide_index=True,
             width="stretch",
+            column_config={
+                "feature": st.column_config.TextColumn("Feature"),
+                "hit_mean": st.column_config.NumberColumn("Hit mean", format="%.4f"),
+                "not_hit_mean": st.column_config.NumberColumn("Not Hit mean", format="%.4f"),
+                "rank_biserial_corr": st.column_config.NumberColumn("Rank-biserial r", format="%.4f"),
+                "p_value": st.column_config.TextColumn("p-value"),
+                "significance": st.column_config.TextColumn("Mức ý nghĩa"),
+            },
             alt="Mann-Whitney U statistical test results comparing Hit and Not Hit tracks",
         )
 
