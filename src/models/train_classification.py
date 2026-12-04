@@ -31,10 +31,7 @@ from src.utils.logger import get_logger
 logger = get_logger(__name__)
 
 
-def build_candidate_models(
-    config: dict[str, Any],
-    hgb_override_params: dict[str, Any] | None = None,
-) -> dict[str, Any]:
+def build_candidate_models(config: dict[str, Any]) -> dict[str, Any]:
     """Instantiate candidate balanced classifiers configured in config.yaml."""
     random_state = int(config.get("project", {}).get("random_state", 42))
     models_cfg = config.get("classification", {}).get("models", {})
@@ -42,9 +39,7 @@ def build_candidate_models(
     lr_cfg = models_cfg.get("logistic_regression", {})
     dt_cfg = models_cfg.get("decision_tree", {})
     rf_cfg = models_cfg.get("random_forest", {})
-    hgb_cfg = dict(models_cfg.get("hist_gradient_boosting", {}))
-    if hgb_override_params:
-        hgb_cfg.update(hgb_override_params)
+    hgb_cfg = models_cfg.get("hist_gradient_boosting", {})
 
     return {
         "logistic_regression": LogisticRegression(
@@ -94,79 +89,6 @@ def build_model_pipeline(
             ("classifier", estimator),
         ]
     )
-
-
-def tune_hist_gradient_boosting(
-    config: dict[str, Any],
-    X_train: pd.DataFrame,
-    y_train: pd.Series,
-) -> dict[str, Any] | None:
-    """Tune HistGradientBoostingClassifier over configured candidates via Stratified CV."""
-    clf_cfg = config.get("classification", {})
-    tuning_cfg = clf_cfg.get("tuning", {})
-    if not bool(tuning_cfg.get("enabled", False)):
-        return None
-
-    grid = list(tuning_cfg.get("hist_gradient_boosting_grid", []))
-    if len(grid) <= 1:
-        return None
-
-    random_state = int(config.get("project", {}).get("random_state", 42))
-    y_arr = y_train.to_numpy()
-    min_class_cnt = int(pd.Series(y_arr).value_counts().min())
-    cv_folds = min(int(tuning_cfg.get("cv_folds", 3)), max(2, min_class_cnt))
-    if min_class_cnt < 2:
-        return None
-
-    skf = StratifiedKFold(n_splits=cv_folds, shuffle=True, random_state=random_state)
-    trials: list[dict[str, Any]] = []
-
-    for idx, params in enumerate(grid):
-        est = HistGradientBoostingClassifier(
-            max_iter=int(params.get("max_iter", 200)),
-            learning_rate=float(params.get("learning_rate", 0.05)),
-            max_leaf_nodes=int(params.get("max_leaf_nodes", 31)),
-            min_samples_leaf=int(params.get("min_samples_leaf", 20)),
-            l2_regularization=float(params.get("l2_regularization", 0.0)),
-            class_weight="balanced",
-            random_state=random_state,
-        )
-        pipe = build_model_pipeline(config, est)
-        fold_pr: list[float] = []
-        fold_roc: list[float] = []
-        for tr_idx, va_idx in skf.split(X_train, y_arr):
-            fp = clone(pipe)
-            fp.fit(X_train.iloc[tr_idx], y_arr[tr_idx])
-            va_probs = fp.predict_proba(X_train.iloc[va_idx])[:, 1]
-            m = compute_binary_metrics(y_arr[va_idx], va_probs, threshold=0.5)
-            if m["pr_auc"] is not None:
-                fold_pr.append(float(m["pr_auc"]))
-            if m["roc_auc"] is not None:
-                fold_roc.append(float(m["roc_auc"]))
-
-        trials.append(
-            {
-                "trial_id": idx + 1,
-                "params": dict(params),
-                "cv_pr_auc_mean": round(float(np.mean(fold_pr)), 4) if fold_pr else 0.0,
-                "cv_roc_auc_mean": round(float(np.mean(fold_roc)), 4) if fold_roc else 0.0,
-            }
-        )
-
-    best_trial = max(trials, key=lambda t: t["cv_pr_auc_mean"])
-    logger.info(
-        "HGB tuning selected trial #%d (cv_pr_auc=%.4f, params=%s)",
-        best_trial["trial_id"],
-        best_trial["cv_pr_auc_mean"],
-        best_trial["params"],
-    )
-    return {
-        "model": "hist_gradient_boosting",
-        "cv_folds": int(cv_folds),
-        "best_params": best_trial["params"],
-        "best_cv_pr_auc": best_trial["cv_pr_auc_mean"],
-        "trials": trials,
-    }
 
 
 def evaluate_model_cv(
@@ -330,7 +252,7 @@ def run_classification_pipeline(
     generate_plots: bool = True,
     save_artifacts: bool = True,
 ) -> dict[str, Any]:
-    """Train, tune, cross-validate, calibrate, compare, explain, and persist models."""
+    """Train, cross-validate, calibrate, compare, explain, and persist models."""
     cfg = config if config is not None else load_config()
     data_cfg = cfg["data"]
     clf_cfg = cfg["classification"]
@@ -369,11 +291,7 @@ def run_classification_pipeline(
     perm_repeats = int(clf_cfg.get("permutation_importance_repeats", 5))
     dpi = int(eda_cfg.get("figure_dpi", 150))
 
-    # Optional lightweight hyperparameter tuning for HistGradientBoosting
-    tuning_summary = tune_hist_gradient_boosting(cfg, X_train, y_train)
-    hgb_override = tuning_summary["best_params"] if tuning_summary is not None else None
-
-    candidates = build_candidate_models(cfg, hgb_override_params=hgb_override)
+    candidates = build_candidate_models(cfg)
     model_results: dict[str, Any] = {}
     oof_probs_by_model: dict[str, np.ndarray] = {}
     test_probs_by_model: dict[str, np.ndarray] = {}
@@ -646,7 +564,6 @@ def run_classification_pipeline(
         "best_model_name": best_model_name,
         "best_model_threshold": final_threshold,
         "best_model_calibrated": bool(calibration_report["enabled"]),
-        "hyperparameter_tuning": tuning_summary,
         "models": model_results,
         "calibration": calibration_report,
         "ablation_audio_only": ablation_report,

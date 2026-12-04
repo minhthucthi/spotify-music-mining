@@ -82,14 +82,6 @@ def _make_fast_temp_config(tmp_path: Path) -> dict[str, Any]:
     cfg["classification"]["threshold_grid_size"] = 19
     cfg["classification"]["permutation_importance_repeats"] = 2
     cfg["classification"]["calibration"] = {"enabled": True, "method": "isotonic", "cv": 3}
-    cfg["classification"]["tuning"] = {
-        "enabled": True,
-        "cv_folds": 2,
-        "hist_gradient_boosting_grid": [
-            {"max_iter": 15, "learning_rate": 0.1, "max_leaf_nodes": 15, "min_samples_leaf": 5, "l2_regularization": 0.0},
-            {"max_iter": 20, "learning_rate": 0.08, "max_leaf_nodes": 15, "min_samples_leaf": 5, "l2_regularization": 0.1},
-        ],
-    }
     cfg["classification"]["run_ablation_audio_only"] = True
     cfg["classification"]["run_artist_grouped_cv"] = True
     cfg["classification"]["models"] = {
@@ -196,8 +188,6 @@ def test_run_classification_pipeline_end_to_end_saves_artifacts_and_figures(
     assert report["calibration"]["enabled"] is True
     assert "raw_brier_score" in report["calibration"]["diagnostics"]
     assert "calibrated_brier_score" in report["calibration"]["diagnostics"]
-    assert report["hyperparameter_tuning"] is not None
-    assert len(report["hyperparameter_tuning"]["trials"]) == 2
     assert report["ablation_audio_only"] is not None
     assert report["artist_grouped_cv"] is not None
     assert len(report["generated_figures"]) == 5

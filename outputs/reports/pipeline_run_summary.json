@@ -10,11 +10,11 @@
     "rules",
     "dashboard_data"
   ],
-  "total_duration_sec": 240.01,
+  "total_duration_sec": 282.37,
   "stages": {
     "ingest": {
       "status": "completed",
-      "duration_sec": 0.17,
+      "duration_sec": 0.27,
       "details": {
         "row_count": 114000,
         "schema_valid": true
@@ -22,7 +22,7 @@
     },
     "clean": {
       "status": "completed",
-      "duration_sec": 2.12,
+      "duration_sec": 3.17,
       "details": {
         "rows_before": 114000,
         "rows_after": 89725,
@@ -31,7 +31,7 @@
     },
     "eda": {
       "status": "completed",
-      "duration_sec": 7.42,
+      "duration_sec": 11.39,
       "details": {
         "row_count": 89725,
         "generated_figures": 5
@@ -39,7 +39,7 @@
     },
     "features": {
       "status": "completed",
-      "duration_sec": 1.33,
+      "duration_sec": 2.61,
       "details": {
         "train_rows": 71780,
         "test_rows": 17945,
@@ -48,17 +48,17 @@
     },
     "classify": {
       "status": "completed",
-      "duration_sec": 194.81,
+      "duration_sec": 218.72,
       "details": {
         "best_model_name": "hist_gradient_boosting",
-        "best_model_threshold": 0.285,
-        "test_pr_auc": 0.5238,
-        "test_f1": 0.5109
+        "best_model_threshold": 0.255,
+        "test_pr_auc": 0.502,
+        "test_f1": 0.4958
       }
     },
     "cluster": {
       "status": "completed",
-      "duration_sec": 25.49,
+      "duration_sec": 34.01,
       "details": {
         "selected_k": 6,
         "silhouette": 0.185
@@ -66,7 +66,7 @@
     },
     "rules": {
       "status": "completed",
-      "duration_sec": 7.73,
+      "duration_sec": 10.85,
       "details": {
         "general_rule_count": 5338,
         "hit_rule_count": 96
@@ -74,7 +74,7 @@
     },
     "dashboard_data": {
       "status": "completed",
-      "duration_sec": 0.96,
+      "duration_sec": 1.37,
       "details": {
         "output_path": "spotify_dashboard_data.csv",
         "row_count": 89725,

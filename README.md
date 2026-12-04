@@ -1,6 +1,6 @@
 # Spotify Music Data Mining
 
-Dự án khai phá dữ liệu âm nhạc Spotify sử dụng các thuật toán Classification (Logistic Regression, Decision Tree, Random Forest, HistGradientBoosting kèm tinh chỉnh siêu tham số và hiệu chuẩn xác suất), Clustering (K-Means đối chứng Agglomerative Ward & GMM) và Association Rules (FP-Growth) để phân tích đặc điểm âm học và khám phá quy luật trong âm nhạc.
+Dự án khai phá dữ liệu âm nhạc Spotify sử dụng các thuật toán Classification (Logistic Regression, Decision Tree, Random Forest, HistGradientBoosting kèm hiệu chuẩn xác suất), Clustering (K-Means đối chứng Agglomerative Ward & GMM) và Association Rules (FP-Growth) để phân tích đặc điểm âm học và khám phá quy luật trong âm nhạc.
 
 ## Tổng quan dự án
 
@@ -31,8 +31,8 @@ Dự án khai phá dữ liệu âm nhạc Spotify sử dụng các thuật toán
    - Tạo biến mục tiêu `is_hit` (`popularity >= 60`) cùng các đặc trưng miền bài hát (`artist_count`, `is_collab`, `energy_danceability`, `mood_intensity`, `is_instrumental`, `is_zero_tempo`).
    - Mã hóa toàn bộ **114 thể loại đa nhãn** (`all_genres`) qua `MultiLabelGenreEncoder` chuẩn hóa L1, kết hợp `IQRClipper` (chỉ `fit` trên Train, xử lý riêng `tempo == 0`), `StandardScaler` và `OneHotEncoder` cho `key`, `time_signature` trong `ColumnTransformer` chống rò rỉ dữ liệu (`149` chiều đặc trưng).
 5. **Classification**:
-   - Huấn luyện, tinh chỉnh siêu tham số `HistGradientBoostingClassifier` và so sánh 4 mô hình phân loại với Stratified 5-Fold Cross-Validation.
-   - Hiệu chuẩn xác suất bằng `CalibratedClassifierCV(method="isotonic", cv=5)`, tinh chỉnh ngưỡng trên xác suất OOF đã hiệu chuẩn, đồng thời thực hiện hai kiểm định đối chứng: **Ablation Audio-Only** (bỏ thể loại) và **Artist-Grouped CV (`StratifiedGroupKFold`)** theo nghệ sĩ chính.
+   - Huấn luyện và so sánh công bằng 4 mô hình phân loại ở cấu hình chuẩn với Stratified 5-Fold Cross-Validation.
+   - Hiệu chuẩn xác suất cho mô hình tốt nhất bằng `CalibratedClassifierCV(method="isotonic", cv=5)`, tinh chỉnh ngưỡng trên xác suất OOF đã hiệu chuẩn, đồng thời thực hiện hai kiểm định đối chứng: **Ablation Audio-Only** (bỏ thể loại) và **Artist-Grouped CV (`StratifiedGroupKFold`)** theo nghệ sĩ chính.
    - Đánh giá bằng PR-AUC, ROC-AUC, Brier Score, ECE, Precision, Recall, F1-Score, Confusion Matrix và Permutation Feature Importance.
 6. **Clustering**:
    - Phân nhóm bài hát dựa trên 9 đặc trưng âm học liên tục qua Pipeline `IQRClipper -> StandardScaler -> KMeans` (đánh giá `K = 2..10` qua Elbow, Silhouette, Calinski-Harabasz, Davies-Bouldin; chọn `K = 6` trong dải giàu ngữ nghĩa `4..6`) và đối chứng với Agglomerative (Ward) & Gaussian Mixture Model (GMM).
@@ -168,9 +168,9 @@ streamlit run app/streamlit_app.py
 ## Tóm tắt kết quả thực nghiệm (89,725 bài hát sạch, 114 thể loại đa nhãn)
 
 - **Tiền xử lý dữ liệu:** Từ `114,000` bản ghi thô -> `89,725` bài hát duy nhất (`0` NaN, `0` trùng `track_id`, bảo toàn đủ `114` thể loại trong `all_genres` với `16,299` bài đa thể loại, ngưỡng Hit `popularity >= 60` chiếm `10.93%`).
-- **Classification (Phân loại Hit / Not Hit):** `HistGradientBoostingClassifier` (sau tinh chỉnh siêu tham số và hiệu chuẩn xác suất Isotonic 5-Fold) dẫn đầu trong 4 mô hình với Stratified 5-Fold CV `PR-AUC = 0.5263`, `ROC-AUC = 0.8881`; trên tập Hold-out Test (`17,945` bài) đạt `PR-AUC = 0.5231` (`0.5238` trước hiệu chuẩn), `ROC-AUC = 0.8870` và `F1 = 0.5100` tại ngưỡng OOF đã hiệu chuẩn `0.285`. Hiệu chuẩn xác suất giúp giảm **Brier Score** từ `0.1267` xuống `0.0703` và **ECE** từ `0.1741` xuống `0.0034` (xác suất dự đoán TB `10.92%` khớp sát nền thực tế `10.93%`).
-  - *Kiểm định đối chứng:* Ablation chỉ dùng Audio Features (bỏ thể loại) đạt Test `PR-AUC = 0.2267`, `ROC-AUC = 0.7214`; Artist-Grouped CV (`StratifiedGroupKFold` trên `16,078` nghệ sĩ chính) đạt `PR-AUC = 0.4587`, `ROC-AUC = 0.8686`.
-  - *Đặc trưng quan trọng nhất (Permutation Importance):* `all_genres` (`0.3933`), `instrumentalness` (`0.0449`), `loudness` (`0.0324`), `duration_min` (`0.0231`), `acousticness` (`0.0231`).
+- **Classification (Phân loại Hit / Not Hit):** Trong so sánh công bằng cả 4 mô hình ở cấu hình chuẩn, `HistGradientBoostingClassifier` (kèm hiệu chuẩn xác suất Isotonic 5-Fold) dẫn đầu với Stratified 5-Fold CV `PR-AUC = 0.5054`, `ROC-AUC = 0.8828`; trên tập Hold-out Test (`17,945` bài) đạt `PR-AUC = 0.5053` (`0.5020` trước hiệu chuẩn), `ROC-AUC = 0.8818` và `F1 = 0.5012` tại ngưỡng OOF đã hiệu chuẩn `0.255`. Hiệu chuẩn xác suất giúp giảm **Brier Score** từ `0.1440` xuống `0.0717` và **ECE** từ `0.2117` xuống `0.0032` (xác suất dự đoán TB `10.92%` khớp sát nền thực tế `10.93%`).
+  - *Kiểm định đối chứng:* Ablation chỉ dùng Audio Features (bỏ thể loại) đạt Test `PR-AUC = 0.2259`, `ROC-AUC = 0.7181`; Artist-Grouped CV (`StratifiedGroupKFold` trên `16,078` nghệ sĩ chính) đạt `PR-AUC = 0.4517`, `ROC-AUC = 0.8674`.
+  - *Đặc trưng quan trọng nhất (Permutation Importance):* `all_genres` (`0.3720`), `instrumentalness` (`0.0376`), `loudness` (`0.0190`), `energy` (`0.0163`), `duration_min` (`0.0158`).
 - **Clustering (Phân cụm âm học):** K-Means trên 9 đặc trưng âm học liên tục chọn `K = 6` (`Silhouette = 0.1850`, `Davies-Bouldin = 1.4764`), vượt trội Agglomerative (Ward) và GMM. Cụm có tỷ lệ Hit cao nhất là `C3 - Upbeat & Danceable` (`14.16%`), thấp nhất là `C2 - Spoken & Speech-Heavy` (`1.52%`).
 - **Association Rules (FP-Growth):** Sinh `5,338` luật tổng quát (`Lift` tối đa `11.86`) và `96` luật hướng tới `is_hit=Hit` (`Lift` tối đa `2.06`, nâng tỷ lệ Hit từ `10.93%` lên `22.56%` với tổ hợp `instrumentalness=Vocal AND liveness=Studio AND macro_genre=Pop => is_hit=Hit`).
 
